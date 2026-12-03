@@ -95,6 +95,96 @@ async function ensureOperationalSeeds(db: DBClient): Promise<void> {
   }
 
   // 5. Settlement batches: không seed demo, dùng dữ liệu thực tế
+
+  // 6. Backfill translations for seeded merchants & branches on existing databases
+  const merchantAddressSeed: Array<{ match: string; addressTranslations: Record<string, string> }> = [
+    {
+      match: 'Hoàng Yến',
+      addressTranslations: {
+        vi: '148 Hai Bà Trưng, P. Đa Kao, Quận 1, TP.HCM',
+        en: '148 Hai Ba Trung, Da Kao Ward, District 1, Ho Chi Minh City',
+        zh: '胡志明市第1郡多考坊二征夫人路148号',
+      },
+    },
+    {
+      match: 'Kingdom KTV',
+      addressTranslations: {
+        vi: '67 Phạm Viết Chánh, P. Nguyễn Cư Trinh, Quận 1, TP.HCM',
+        en: '67 Pham Viet Chanh, Nguyen Cu Trinh Ward, District 1, Ho Chi Minh City',
+        zh: '胡志明市第1郡阮居贞坊范曰政路67号',
+      },
+    },
+    {
+      match: 'An Nam',
+      addressTranslations: {
+        vi: '26 Thảo Điền, TP. Thủ Đức, TP.HCM',
+        en: '26 Thao Dien, Thu Duc City, Ho Chi Minh City',
+        zh: '胡志明市守德市草田路26号',
+      },
+    },
+  ];
+  for (const item of merchantAddressSeed) {
+    await db.execute(
+      `UPDATE merchants SET address_translations = $1 WHERE name LIKE $2 AND (address_translations IS NULL OR address_translations = '')`,
+      [item.addressTranslations, `%${item.match}%`]
+    );
+  }
+
+  const branchSeed: Array<{
+    qrToken: string;
+    translations: Record<string, string>;
+    addressTranslations: Record<string, string>;
+  }> = [
+    {
+      qrToken: 'BRANCH_QR:hoang_yen_q1',
+      translations: {
+        vi: 'Hoàng Yến - Chi nhánh Quận 1',
+        en: 'Hoang Yen - District 1 Branch',
+        zh: '黄燕 - 第1郡分店',
+      },
+      addressTranslations: {
+        vi: '148 Hai Bà Trưng, P. Đa Kao, Quận 1',
+        en: '148 Hai Ba Trung, Da Kao Ward, District 1',
+        zh: '第1郡多考坊二征夫人路148号',
+      },
+    },
+    {
+      qrToken: 'BRANCH_QR:kingdom_ktv_hbt',
+      translations: {
+        vi: 'Kingdom KTV - Chi nhánh Trung Tâm',
+        en: 'Kingdom KTV - Central Branch',
+        zh: '王国KTV - 中心分店',
+      },
+      addressTranslations: {
+        vi: '67 Phạm Viết Chánh, Quận 1',
+        en: '67 Pham Viet Chanh, District 1',
+        zh: '第1郡范曰政路67号',
+      },
+    },
+    {
+      qrToken: 'BRANCH_QR:annam_spa_td',
+      translations: {
+        vi: 'An Nam Spa - Chi nhánh Thảo Điền',
+        en: 'An Nam Spa - Thao Dien Branch',
+        zh: '安南水疗 - 草田分店',
+      },
+      addressTranslations: {
+        vi: '26 Thảo Điền, TP. Thủ Đức',
+        en: '26 Thao Dien, Thu Duc City',
+        zh: '守德市草田路26号',
+      },
+    },
+  ];
+  for (const b of branchSeed) {
+    await db.execute(
+      `UPDATE branches SET translations = $1 WHERE counter_qr_token = $2 AND (translations IS NULL OR translations = '')`,
+      [b.translations, b.qrToken]
+    );
+    await db.execute(
+      `UPDATE branches SET address_translations = $1 WHERE counter_qr_token = $2 AND (address_translations IS NULL OR address_translations = '')`,
+      [b.addressTranslations, b.qrToken]
+    );
+  }
 }
 
 export async function seedDatabase(db: DBClient): Promise<void> {
@@ -132,52 +222,82 @@ export async function seedDatabase(db: DBClient): Promise<void> {
   const merchant1Id = uuidv4();
   const branch1Id = uuidv4();
   await db.execute(
-    `INSERT INTO merchants (id, name, category_id, translations, status, address, cover_image, phone) VALUES 
-     ($1, 'Nhà Hàng Hoàng Yến Cuisine', $2, $3, 'ACTIVE', '148 Hai Bà Trưng, P. Đa Kao, Quận 1, TP.HCM', 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80', '02838234567')`,
+    `INSERT INTO merchants (id, name, category_id, translations, status, address, address_translations, cover_image, phone) VALUES 
+     ($1, 'Nhà Hàng Hoàng Yến Cuisine', $2, $3, 'ACTIVE', '148 Hai Bà Trưng, P. Đa Kao, Quận 1, TP.HCM', $4, 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80', '02838234567')`,
     [
       merchant1Id,
       catRestaurantId,
       { vi: 'Nhà Hàng Hoàng Yến Cuisine', en: 'Hoang Yen Cuisine Restaurant', zh: '黄燕特色美食餐厅' },
+      {
+        vi: '148 Hai Bà Trưng, P. Đa Kao, Quận 1, TP.HCM',
+        en: '148 Hai Ba Trung, Da Kao Ward, District 1, Ho Chi Minh City',
+        zh: '胡志明市第1郡多考坊二征夫人路148号',
+      },
     ]
   );
   await db.execute(
-    `INSERT INTO branches (id, merchant_id, name, address, phone, counter_qr_token, is_active) VALUES 
-     ($1, $2, 'Hoàng Yến - Chi nhánh Quận 1', '148 Hai Bà Trưng, P. Đa Kao, Quận 1', '02838234567', 'BRANCH_QR:hoang_yen_q1', 1)`,
-    [branch1Id, merchant1Id]
+    `INSERT INTO branches (id, merchant_id, name, translations, address, address_translations, phone, counter_qr_token, is_active) VALUES 
+     ($1, $2, 'Hoàng Yến - Chi nhánh Quận 1', $3, '148 Hai Bà Trưng, P. Đa Kao, Quận 1', $4, '02838234567', 'BRANCH_QR:hoang_yen_q1', 1)`,
+    [
+      branch1Id,
+      merchant1Id,
+      { vi: 'Hoàng Yến - Chi nhánh Quận 1', en: 'Hoang Yen - District 1 Branch', zh: '黄燕 - 第1郡分店' },
+      { vi: '148 Hai Bà Trưng, P. Đa Kao, Quận 1', en: '148 Hai Ba Trung, Da Kao Ward, District 1', zh: '第1郡多考坊二征夫人路148号' },
+    ]
   );
 
   const merchant2Id = uuidv4();
   const branch2Id = uuidv4();
   await db.execute(
-    `INSERT INTO merchants (id, name, category_id, translations, status, address, cover_image, phone) VALUES 
-     ($1, 'Kingdom KTV Luxury', $2, $3, 'ACTIVE', '67 Phạm Viết Chánh, P. Nguyễn Cư Trinh, Quận 1, TP.HCM', 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80', '0909999888')`,
+    `INSERT INTO merchants (id, name, category_id, translations, status, address, address_translations, cover_image, phone) VALUES 
+     ($1, 'Kingdom KTV Luxury', $2, $3, 'ACTIVE', '67 Phạm Viết Chánh, P. Nguyễn Cư Trinh, Quận 1, TP.HCM', $4, 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80', '0909999888')`,
     [
       merchant2Id,
       catKtvId,
       { vi: 'Kingdom KTV Luxury', en: 'Kingdom Luxury KTV Club', zh: '王国豪华KTV娱乐会所' },
+      {
+        vi: '67 Phạm Viết Chánh, P. Nguyễn Cư Trinh, Quận 1, TP.HCM',
+        en: '67 Pham Viet Chanh, Nguyen Cu Trinh Ward, District 1, Ho Chi Minh City',
+        zh: '胡志明市第1郡阮居贞坊范曰政路67号',
+      },
     ]
   );
   await db.execute(
-    `INSERT INTO branches (id, merchant_id, name, address, phone, counter_qr_token, is_active) VALUES 
-     ($1, $2, 'Kingdom KTV - Chi nhánh Trung Tâm', '67 Phạm Viết Chánh, Quận 1', '0909999888', 'BRANCH_QR:kingdom_ktv_hbt', 1)`,
-    [branch2Id, merchant2Id]
+    `INSERT INTO branches (id, merchant_id, name, translations, address, address_translations, phone, counter_qr_token, is_active) VALUES 
+     ($1, $2, 'Kingdom KTV - Chi nhánh Trung Tâm', $3, '67 Phạm Viết Chánh, Quận 1', $4, '0909999888', 'BRANCH_QR:kingdom_ktv_hbt', 1)`,
+    [
+      branch2Id,
+      merchant2Id,
+      { vi: 'Kingdom KTV - Chi nhánh Trung Tâm', en: 'Kingdom KTV - Central Branch', zh: '王国KTV - 中心分店' },
+      { vi: '67 Phạm Viết Chánh, Quận 1', en: '67 Pham Viet Chanh, District 1', zh: '第1郡范曰政路67号' },
+    ]
   );
 
   const merchant3Id = uuidv4();
   const branch3Id = uuidv4();
   await db.execute(
-    `INSERT INTO merchants (id, name, category_id, translations, status, address, cover_image, phone) VALUES 
-     ($1, 'An Nam Traditional Spa & Massage', $2, $3, 'ACTIVE', '26 Thảo Điền, TP. Thủ Đức, TP.HCM', 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80', '02837442345')`,
+    `INSERT INTO merchants (id, name, category_id, translations, status, address, address_translations, cover_image, phone) VALUES 
+     ($1, 'An Nam Traditional Spa & Massage', $2, $3, 'ACTIVE', '26 Thảo Điền, TP. Thủ Đức, TP.HCM', $4, 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80', '02837442345')`,
     [
       merchant3Id,
       catMassageId,
       { vi: 'An Nam Traditional Spa & Massage', en: 'An Nam Wellness Spa & Massage', zh: '安南传统养生水疗按摩' },
+      {
+        vi: '26 Thảo Điền, TP. Thủ Đức, TP.HCM',
+        en: '26 Thao Dien, Thu Duc City, Ho Chi Minh City',
+        zh: '胡志明市守德市草田路26号',
+      },
     ]
   );
   await db.execute(
-    `INSERT INTO branches (id, merchant_id, name, address, phone, counter_qr_token, is_active) VALUES 
-     ($1, $2, 'An Nam Spa - Chi nhánh Thảo Điền', '26 Thảo Điền, TP. Thủ Đức', '02837442345', 'BRANCH_QR:annam_spa_td', 1)`,
-    [branch3Id, merchant3Id]
+    `INSERT INTO branches (id, merchant_id, name, translations, address, address_translations, phone, counter_qr_token, is_active) VALUES 
+     ($1, $2, 'An Nam Spa - Chi nhánh Thảo Điền', $3, '26 Thảo Điền, TP. Thủ Đức', $4, '02837442345', 'BRANCH_QR:annam_spa_td', 1)`,
+    [
+      branch3Id,
+      merchant3Id,
+      { vi: 'An Nam Spa - Chi nhánh Thảo Điền', en: 'An Nam Spa - Thao Dien Branch', zh: '安南水疗 - 草田分店' },
+      { vi: '26 Thảo Điền, TP. Thủ Đức', en: '26 Thao Dien, Thu Duc City', zh: '守德市草田路26号' },
+    ]
   );
 
   // 3. Topup Packages

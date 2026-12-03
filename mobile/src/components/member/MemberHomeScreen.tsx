@@ -5,13 +5,16 @@ import { Colors, Radius, Spacing, Shadows } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { SafeContainer } from '../common/SafeContainer';
 import { Header } from '../common/Header';
+import { TranslatedText } from '../common/TranslatedText';
 import { Api } from '../../services/api';
+import { formatCurrency, getDateLocale } from '../../services/translator';
 import { Transaction, Merchant } from '../../types';
 
 export const MemberHomeScreen: React.FC = () => {
   const {
     wallet,
     t,
+    language,
     navigateTo,
     isBalanceHidden,
     toggleBalanceVisibility,
@@ -47,10 +50,9 @@ export const MemberHomeScreen: React.FC = () => {
     loadInitialData();
   }, []);
 
-  const formatVND = (num?: number) => {
-    if (num === undefined || num === null) return '0 đ';
-    return `${Number(num).toLocaleString('vi-VN')} đ`;
-  };
+  const dateLocale = getDateLocale(language);
+
+  const formatVND = (num?: number) => formatCurrency(num, language);
 
   const filteredMerchants = (Array.isArray(merchants) ? merchants : []).filter((m) => {
     if (activeCategory === 'ALL') return true;
@@ -72,12 +74,17 @@ export const MemberHomeScreen: React.FC = () => {
   const featuredMerchant = filteredMerchants[0];
   const secondaryMerchants = filteredMerchants.slice(1, 3);
 
+  const isKnownCategory = (m: Merchant) => {
+    const code = (m.categoryCode || '').toUpperCase();
+    return code === 'RESTAURANT' || code === 'KTV' || code === 'MASSAGE';
+  };
+
   const getCategoryLabel = (m: Merchant) => {
     const code = (m.categoryCode || '').toUpperCase();
-    if (code === 'RESTAURANT') return 'Nhà hàng';
-    if (code === 'KTV') return 'KTV';
-    if (code === 'MASSAGE') return 'Massage';
-    return m.categoryName || 'Đối tác';
+    if (code === 'RESTAURANT') return t.restaurant;
+    if (code === 'KTV') return t.ktv;
+    if (code === 'MASSAGE') return t.massage;
+    return m.categoryName || t.partnerFallback;
   };
 
   return (
@@ -111,11 +118,11 @@ export const MemberHomeScreen: React.FC = () => {
           <View style={styles.walletBottomRow}>
             <View style={styles.walletBalanceCol}>
               <Text style={styles.balanceText}>
-                {isBalanceHidden ? '•••••••• đ' : formatVND(wallet?.balance ?? 2450000)}
+                {isBalanceHidden ? `•••••••• ${language === 'vi' ? 'đ' : 'VND'}` : formatVND(wallet?.balance ?? 2450000)}
               </Text>
               <Text style={styles.promoText}>
                 {t.promotionalBalance}:{' '}
-                {isBalanceHidden ? '•••••• đ' : formatVND(wallet ? wallet.promotionalBalance : 150000)}
+                {isBalanceHidden ? `•••••• ${language === 'vi' ? 'đ' : 'VND'}` : formatVND(wallet ? wallet.promotionalBalance : 150000)}
               </Text>
             </View>
 
@@ -267,16 +274,30 @@ export const MemberHomeScreen: React.FC = () => {
               ) : null}
               <View style={styles.featuredBody}>
                 <View style={styles.featuredTitleRow}>
-                  <Text style={styles.featuredName} numberOfLines={1}>
-                    {featuredMerchant.name}
-                  </Text>
+                  <TranslatedText
+                    text={featuredMerchant.name}
+                    translations={featuredMerchant.translations}
+                    style={styles.featuredName}
+                    numberOfLines={1}
+                  />
                   <View style={styles.categoryBadge}>
-                    <Text style={styles.categoryBadgeText}>{getCategoryLabel(featuredMerchant)}</Text>
+                    {isKnownCategory(featuredMerchant) ? (
+                      <Text style={styles.categoryBadgeText}>{getCategoryLabel(featuredMerchant)}</Text>
+                    ) : (
+                      <TranslatedText
+                        text={getCategoryLabel(featuredMerchant)}
+                        translations={featuredMerchant.categoryTranslations}
+                        style={styles.categoryBadgeText}
+                      />
+                    )}
                   </View>
                 </View>
-                <Text style={styles.featuredAddress} numberOfLines={1}>
-                  {featuredMerchant.address}
-                </Text>
+                <TranslatedText
+                  text={featuredMerchant.address}
+                  translations={featuredMerchant.addressTranslations}
+                  style={styles.featuredAddress}
+                  numberOfLines={1}
+                />
               </View>
             </TouchableOpacity>
           )}
@@ -303,13 +324,27 @@ export const MemberHomeScreen: React.FC = () => {
                     />
                   ) : null}
                   <View style={styles.compactBody}>
-                    <Text style={styles.compactCategory}>{getCategoryLabel(merchant)}</Text>
-                    <Text style={styles.compactName} numberOfLines={1}>
-                      {merchant.name}
-                    </Text>
-                    <Text style={styles.compactAddress} numberOfLines={1}>
-                      {merchant.address}
-                    </Text>
+                    {isKnownCategory(merchant) ? (
+                      <Text style={styles.compactCategory}>{getCategoryLabel(merchant)}</Text>
+                    ) : (
+                      <TranslatedText
+                        text={getCategoryLabel(merchant)}
+                        translations={merchant.categoryTranslations}
+                        style={styles.compactCategory}
+                      />
+                    )}
+                    <TranslatedText
+                      text={merchant.name}
+                      translations={merchant.translations}
+                      style={styles.compactName}
+                      numberOfLines={1}
+                    />
+                    <TranslatedText
+                      text={merchant.address}
+                      translations={merchant.addressTranslations}
+                      style={styles.compactAddress}
+                      numberOfLines={1}
+                    />
                   </View>
                 </TouchableOpacity>
               ))}
@@ -351,11 +386,14 @@ export const MemberHomeScreen: React.FC = () => {
                       />
                     </View>
                     <View style={styles.txInfoCol}>
-                      <Text style={styles.txName} numberOfLines={1}>
-                        {tx.merchantName || tx.description}
-                      </Text>
+                      <TranslatedText
+                        text={tx.merchantName || tx.description}
+                        translations={tx.merchantName ? tx.merchantTranslations : tx.descriptionTranslations}
+                        style={styles.txName}
+                        numberOfLines={1}
+                      />
                       <Text style={styles.txMeta} numberOfLines={1}>
-                        {new Date(tx.createdAt).toLocaleDateString('vi-VN')} · {tx.code}
+                        {new Date(tx.createdAt).toLocaleDateString(dateLocale)} · {tx.code}
                       </Text>
                     </View>
                   </View>
@@ -372,7 +410,7 @@ export const MemberHomeScreen: React.FC = () => {
                     </Text>
                     <View style={styles.txStatusPill}>
                       <Text style={styles.txStatusText}>
-                        {tx.type === 'TOPUP' ? 'Thành công' : 'Đã thanh toán'}
+                        {tx.type === 'TOPUP' ? t.statusSuccess : t.statusPaid}
                       </Text>
                     </View>
                   </View>

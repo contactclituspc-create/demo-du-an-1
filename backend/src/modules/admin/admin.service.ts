@@ -59,10 +59,10 @@ export class AdminService {
   }
 
   async getMerchantsWithBranches() {
-    const merchants = await this.db.query(`SELECT id, name, status FROM merchants ORDER BY name ASC`);
+    const merchants = await this.db.query(`SELECT id, name, translations, address, address_translations, status FROM merchants ORDER BY name ASC`);
     for (const m of merchants) {
       m.branches = await this.db.query(
-        `SELECT id, name, merchant_id FROM branches WHERE merchant_id = $1 ORDER BY name ASC`,
+        `SELECT id, name, translations, address, address_translations, merchant_id FROM branches WHERE merchant_id = $1 ORDER BY name ASC`,
         [m.id]
       );
     }
@@ -89,7 +89,7 @@ export class AdminService {
     for (const u of users) {
       u.roles = await this.db.query(
         `SELECT ra.id, ra.role, ra.merchant_id, ra.branch_id,
-                m.name as merchant_name, b.name as branch_name
+                m.name as merchant_name, m.translations as merchant_translations, b.name as branch_name, b.translations as branch_translations
          FROM role_assignments ra
          LEFT JOIN merchants m ON ra.merchant_id = m.id
          LEFT JOIN branches b ON ra.branch_id = b.id
@@ -280,9 +280,14 @@ export class AdminService {
     const nextActive =
       payload.is_active !== undefined ? (payload.is_active ? 1 : 0) : existing.is_active ? 1 : 0;
 
+    let nextTranslations = existing.translations;
+    if (payload.name !== undefined && payload.name.trim() !== existing.name) {
+      nextTranslations = JSON.stringify({ vi: nextName, en: nextName, zh: nextName });
+    }
+
     await this.db.execute(
-      `UPDATE topup_packages SET name = $1, amount = $2, bonus_amount = $3, is_active = $4 WHERE id = $5`,
-      [nextName, nextAmount, nextBonus, nextActive, id]
+      `UPDATE topup_packages SET name = $1, translations = $2, amount = $3, bonus_amount = $4, is_active = $5 WHERE id = $6`,
+      [nextName, nextTranslations, nextAmount, nextBonus, nextActive, id]
     );
 
     const updated = await this.db.queryOne(`SELECT * FROM topup_packages WHERE id = $1`, [id]);
@@ -338,7 +343,7 @@ export class AdminService {
   // Settlement Batches & Maker-Checker Workflow
   async getSettlementBatches() {
     return this.db.query(
-      `SELECT sb.*, m.name as merchant_name, u.full_name as reviewed_by_name
+      `SELECT sb.*, m.name as merchant_name, m.translations as merchant_translations, u.full_name as reviewed_by_name
        FROM settlement_batches sb
        JOIN merchants m ON sb.merchant_id = m.id
        LEFT JOIN users u ON sb.reviewed_by = u.id
@@ -377,7 +382,7 @@ export class AdminService {
     );
 
     const created = await this.db.queryOne(
-      `SELECT sb.*, m.name as merchant_name FROM settlement_batches sb JOIN merchants m ON sb.merchant_id = m.id WHERE sb.id = $1`,
+      `SELECT sb.*, m.name as merchant_name, m.translations as merchant_translations FROM settlement_batches sb JOIN merchants m ON sb.merchant_id = m.id WHERE sb.id = $1`,
       [id]
     );
     await this.logAudit(actorUserId, 'CREATE_SETTLEMENT_BATCH', 'SETTLEMENT_BATCH', id, null, created);
@@ -409,7 +414,7 @@ export class AdminService {
     );
 
     const updated = await this.db.queryOne(
-      `SELECT sb.*, m.name as merchant_name, u.full_name as reviewed_by_name
+      `SELECT sb.*, m.name as merchant_name, m.translations as merchant_translations, u.full_name as reviewed_by_name
        FROM settlement_batches sb
        JOIN merchants m ON sb.merchant_id = m.id
        LEFT JOIN users u ON sb.reviewed_by = u.id
@@ -553,7 +558,7 @@ export class AdminService {
 
   // Merchant revenue stats for dashboard
   async getMerchantStats() {
-    const merchants = await this.db.query(`SELECT id, name FROM merchants ORDER BY name ASC`);
+    const merchants = await this.db.query(`SELECT id, name, translations FROM merchants ORDER BY name ASC`);
     const stats = [];
     for (const m of merchants) {
       const txData = await this.db.queryOne(
@@ -573,6 +578,7 @@ export class AdminService {
       stats.push({
         merchant_id: m.id,
         merchant_name: m.name,
+        merchant_translations: m.translations,
         tx_count: Number(txData?.tx_count || 0),
         total_gross: Number(txData?.total_gross || 0),
         total_payable: Number(txData?.total_payable || 0),
@@ -585,53 +591,12 @@ export class AdminService {
     return stats;
   }
 
-  // Demo withdraw requests
-  async getWithdrawRequests() {
-    const merchants = await this.db.query(`SELECT id, name FROM merchants ORDER BY name ASC`);
-    const requests = [];
-    for (const m of merchants) {
-      const pending = await this.db.queryOne(
-        `SELECT COALESCE(SUM(total_net), 0) as amount FROM settlement_batches WHERE merchant_id = $1 AND status = 'APPROVED'`,
-        [m.id]
-      );
-      const amount = Number(pending?.amount || 0);
-      if (amount > 0) {
-        requests.push({
-          id: `WD-${m.id.substring(0, 8)}`,
-          merchant_id: m.id,
-          merchant_name: m.name,
-          amount,
-          bank_account: '****' + Math.floor(1000 + Math.random() * 9000),
-          status: 'PENDING',
-          requested_at: new Date(Date.now() - Math.random() * 86400000 * 3).toISOString(),
-        });
-      }
-    }
-    // Add demo requests if none
-    if (!requests.length) {
-      const allMerchants = await this.db.query(`SELECT id, name FROM merchants LIMIT 3`);
-      const demoAmounts = [34960000, 39995000, 14630000];
-      allMerchants.forEach((m, i) => {
-        requests.push({
-          id: `WD-DEMO-${i + 1}`,
-          merchant_id: m.id,
-          merchant_name: m.name,
-          amount: demoAmounts[i] || 10000000,
-          bank_account: `****${1000 + i * 1111}`,
-          status: i === 2 ? 'PAID' : 'PENDING',
-          requested_at: new Date(Date.now() - (i + 1) * 86400000).toISOString(),
-        });
-      });
-    }
-    return requests;
-  }
-
   async submitWithdrawRequest(
     actorUserId: string | undefined,
     merchantId: string,
     params: { bank_name?: string; bank_account?: string; amount?: number }
   ) {
-    const merchant = await this.db.queryOne(`SELECT id, name FROM merchants WHERE id = $1`, [merchantId]);
+    const merchant = await this.db.queryOne(`SELECT id, name, translations FROM merchants WHERE id = $1`, [merchantId]);
     if (!merchant) throw new Error('Cơ sở không tồn tại.');
 
     const requestAmount = Number(params.amount || 0);
@@ -653,6 +618,7 @@ export class AdminService {
       id,
       merchant_id: merchantId,
       merchant_name: merchant.name,
+      merchant_translations: merchant.translations,
       amount: requestAmount,
       bank_name: params.bank_name,
       bank_account: params.bank_account,
@@ -679,7 +645,7 @@ export class AdminService {
     // Thử đọc từ DB thật trước
     try {
       let sql = `
-        SELECT wr.*, m.name as merchant_name
+        SELECT wr.*, m.name as merchant_name, m.translations as merchant_translations
         FROM withdraw_requests wr
         JOIN merchants m ON wr.merchant_id = m.id
       `;
@@ -696,12 +662,13 @@ export class AdminService {
     }
 
     // Demo data khi chưa có yêu cầu thật
-    const allMerchants = await this.db.query(`SELECT id, name FROM merchants LIMIT 3`);
+    const allMerchants = await this.db.query(`SELECT id, name, translations FROM merchants LIMIT 3`);
     const demoAmounts = [34960000, 39995000, 14630000];
     return allMerchants.map((m: any, i: number) => ({
       id: `WD-DEMO-${i + 1}`,
       merchant_id: m.id,
       merchant_name: m.name,
+      merchant_translations: m.translations,
       amount: demoAmounts[i] || 10000000,
       bank_name: i === 0 ? 'Vietcombank' : i === 1 ? 'MB Bank' : 'Techcombank',
       bank_account: `****${1000 + i * 1111}`,

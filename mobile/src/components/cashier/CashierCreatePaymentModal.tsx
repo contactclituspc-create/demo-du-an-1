@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radius, Spacing, Typography } from '../../constants/theme';
@@ -9,20 +9,27 @@ import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Api } from '../../services/api';
+import { formatCurrency, translateErrorMessage } from '../../services/translator';
 
 export const CashierCreatePaymentModal: React.FC = () => {
-  const { t, goBack, navigateTo, showToast } = useApp();
+  const { t, language, goBack, navigateTo, showToast } = useApp();
 
   const [memberCode, setMemberCode] = useState('0901234821');
-  const [tableName, setTableName] = useState('Phòng VIP 02');
+  const [tableName, setTableName] = useState(t.defaultVipRoomName);
   const [amountStr, setAmountStr] = useState('1450000');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (tableName === 'Phòng VIP 02' || tableName === 'VIP Room 02' || tableName === 'VIP 02包厢') {
+      setTableName(t.defaultVipRoomName);
+    }
+  }, [language, t.defaultVipRoomName]);
 
   const parsedAmount = parseInt(amountStr.replace(/\D/g, ''), 10) || 0;
   const discount10 = Math.round(parsedAmount * 0.1);
   const netDue = parsedAmount - discount10;
 
-  const formatVND = (num: number) => `${num.toLocaleString('vi-VN')} đ`;
+  const formatVND = (num: number) => formatCurrency(num, language);
 
   // Numeric keypad actions
   const handleNumpadPress = (val: string) => {
@@ -51,11 +58,11 @@ export const CashierCreatePaymentModal: React.FC = () => {
 
   const handleSendPaymentRequest = async () => {
     if (!memberCode.trim()) {
-      showToast('Vui lòng nhập SĐT hoặc mã hội viên', 'error');
+      showToast(t.missingMemberCodeToast, 'error');
       return;
     }
     if (parsedAmount <= 0) {
-      showToast('Vui lòng nhập số tiền hoá đơn', 'error');
+      showToast(t.missingBillAmountToast, 'error');
       return;
     }
 
@@ -69,7 +76,7 @@ export const CashierCreatePaymentModal: React.FC = () => {
         tableName: tableName.trim(),
       });
 
-      showToast('Đã gửi yêu cầu thanh toán cho hội viên!', 'success');
+      showToast(t.sentIntentToast, 'success');
       navigateTo('A04_WAITING_INTENT', {
         intent,
         memberCode,
@@ -78,7 +85,8 @@ export const CashierCreatePaymentModal: React.FC = () => {
         finalAmount: netDue,
       });
     } catch (err: any) {
-      showToast(err.message || 'Lỗi gửi yêu cầu thanh toán', 'error');
+      const msg = await translateErrorMessage(err, language, t.sendIntentErrorToast);
+      showToast(msg, 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -86,7 +94,7 @@ export const CashierCreatePaymentModal: React.FC = () => {
 
   return (
     <SafeContainer>
-      <Header title={t.createIntentTitle} showBack onBack={goBack} rightBadge="ĐỐI TÁC" />
+      <Header title={t.createIntentTitle} showBack onBack={goBack} rightBadge={t.partnerBadge} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
@@ -99,10 +107,10 @@ export const CashierCreatePaymentModal: React.FC = () => {
             <TouchableOpacity
               onPress={() => {
                 setMemberCode('0901234821');
-                showToast('Đã điền SĐT Minh Anh: 0901234821', 'info');
+                showToast(t.quickFillMemberToast, 'info');
               }}
             >
-              <Text style={styles.quickMemberLink}>⚡ Điền SĐT Minh Anh</Text>
+              <Text style={styles.quickMemberLink}>{t.quickFillMemberLink}</Text>
             </TouchableOpacity>
           </View>
           <Input
@@ -113,9 +121,9 @@ export const CashierCreatePaymentModal: React.FC = () => {
             leftIcon={<Ionicons name="person-outline" size={20} color={Colors.textSecondary} />}
           />
 
-          <Text style={styles.label}>Bàn / Phòng</Text>
+          <Text style={styles.label}>{t.tableRoomLabel}</Text>
           <Input
-            placeholder="VD: Phòng VIP 02, Bàn 08"
+            placeholder={t.tableRoomPlaceholder}
             value={tableName}
             onChangeText={setTableName}
             leftIcon={<Ionicons name="bookmark-outline" size={20} color={Colors.textSecondary} />}
@@ -126,7 +134,7 @@ export const CashierCreatePaymentModal: React.FC = () => {
         <Card variant="darkEmerald" style={styles.amountDisplayCard}>
           <Text style={styles.amountDisplayLabel}>{t.billAmountLabel}</Text>
           <Text style={styles.amountDisplayText}>
-            {parsedAmount > 0 ? formatVND(parsedAmount) : '0 đ'}
+            {parsedAmount > 0 ? formatVND(parsedAmount) : formatVND(0)}
           </Text>
 
           <View style={styles.previewDiscountRow}>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radius, Spacing, Typography } from '../../constants/theme';
@@ -10,13 +10,21 @@ import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { Input } from '../common/Input';
 import { QRCodeView } from '../common/QRCodeView';
+import { useTranslatedText } from '../../services/translator';
 
 export const CashierCounterQRModal: React.FC = () => {
-  const { t, goBack, showToast } = useApp();
+  const { user, t, language, goBack, showToast } = useApp();
 
-  const [tableName, setTableName] = useState('Bàn 08');
-  const [branchName, setBranchName] = useState('Kingdom KTV Luxury (Quận 1)');
+  const [tableName, setTableName] = useState(t.defaultTableName);
+  const rawBranchName = user?.merchantName || 'Kingdom KTV Luxury';
+  const translatedBranchName = useTranslatedText(rawBranchName, language, user?.merchantTranslations);
   const [qrToken, setQrToken] = useState('BRANCH_QR:kingdom_ktv_hbt:TABLE_08');
+
+  useEffect(() => {
+    if (tableName === 'Bàn 08' || tableName === 'Table 08' || tableName === '8号桌') {
+      setTableName(t.defaultTableName);
+    }
+  }, [language, t.defaultTableName]);
 
   const handleUpdateTable = (tbl: string) => {
     setTableName(tbl);
@@ -24,12 +32,12 @@ export const CashierCounterQRModal: React.FC = () => {
   };
 
   const handleCopyToken = () => {
-    showToast(`Đã sao chép chuỗi mã QR: ${qrToken}`, 'success');
+    showToast(`${t.copiedQrTokenToast} ${qrToken}`, 'success');
   };
 
   return (
     <SafeContainer>
-      <Header title={t.counterQrTitle} showBack onBack={goBack} rightBadge="ĐỐI TÁC" />
+      <Header title={t.counterQrTitle} showBack onBack={goBack} rightBadge={t.partnerBadge} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -40,7 +48,7 @@ export const CashierCounterQRModal: React.FC = () => {
         <Card variant="darkEmerald" style={styles.standeeCard} borderRadius={Radius.cardLarge}>
           <View style={styles.standeeHeader}>
             <Ionicons name="storefront" size={20} color={Colors.tertiaryGold} />
-            <Text style={styles.venueName}>{branchName}</Text>
+            <Text style={styles.venueName}>{translatedBranchName}</Text>
           </View>
 
           <Badge
@@ -60,7 +68,7 @@ export const CashierCounterQRModal: React.FC = () => {
           </View>
 
           <Text style={styles.qrHint}>
-            Khách quét mã bằng App Hội Viên để được áp dụng giảm 10% ngay
+            {t.counterQrHint}
           </Text>
         </Card>
 
@@ -75,7 +83,7 @@ export const CashierCounterQRModal: React.FC = () => {
           />
 
           <View style={styles.presetButtonsRow}>
-            {['Bàn 01', 'Bàn 08', 'Bàn 12', 'VIP 01', 'VIP 03'].map((preset) => (
+            {t.tablePresets.map((preset) => (
               <TouchableOpacity
                 key={preset}
                 onPress={() => handleUpdateTable(preset)}
@@ -99,7 +107,7 @@ export const CashierCounterQRModal: React.FC = () => {
 
         {/* Copy QR Token Button */}
         <Button
-          title="Sao Chép Mã QR Chuẩn"
+          title={t.copyStandardQrBtn}
           onPress={handleCopyToken}
           variant="outline"
           size="md"

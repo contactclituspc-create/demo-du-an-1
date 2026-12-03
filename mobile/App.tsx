@@ -123,7 +123,7 @@ const MainNavigator = () => {
                     activeScreen === 'B05_DISCOVER' && styles.tabTextActive,
                   ]}
                 >
-                  Khám phá
+                  {t.discover}
                 </Text>
               </TouchableOpacity>
 
@@ -172,7 +172,7 @@ const MainNavigator = () => {
                     activeScreen === 'PROFILE' && styles.tabTextActive,
                   ]}
                 >
-                  Hồ sơ
+                  {t.profile}
                 </Text>
               </TouchableOpacity>
             </>
@@ -194,7 +194,7 @@ const MainNavigator = () => {
                     activeScreen === 'A01_DASHBOARD' && styles.tabTextActive,
                   ]}
                 >
-                  Doanh thu
+                  {t.revenueTab}
                 </Text>
               </TouchableOpacity>
 
@@ -204,7 +204,7 @@ const MainNavigator = () => {
               >
                 <Ionicons name="add-circle" size={24} color={Colors.primary} />
                 <Text style={[styles.tabText, { color: Colors.primary, fontWeight: '700' }]}>
-                  Thu tiền
+                  {t.collectTab}
                 </Text>
               </TouchableOpacity>
 
@@ -217,7 +217,7 @@ const MainNavigator = () => {
                   size={22}
                   color={(activeScreen as string) === 'A07_COUNTER_QR' ? Colors.primary : Colors.textMuted}
                 />
-                <Text style={styles.tabText}>Mã quầy</Text>
+                <Text style={styles.tabText}>{t.counterQrTab}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -235,7 +235,7 @@ const MainNavigator = () => {
                     activeScreen === 'PROFILE' && styles.tabTextActive,
                   ]}
                 >
-                  Hồ sơ
+                  {t.profile}
                 </Text>
               </TouchableOpacity>
             </>

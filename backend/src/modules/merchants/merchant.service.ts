@@ -12,7 +12,7 @@ export class MerchantService {
 
   async getMerchants(categoryId?: string, search?: string): Promise<Merchant[]> {
     let sql = `
-      SELECT m.*, c.name as category_name, c.code as category_code
+      SELECT m.*, c.name as category_name, c.code as category_code, c.translations as category_translations
       FROM merchants m
       LEFT JOIN categories c ON m.category_id = c.id
       WHERE m.status = 'ACTIVE'
@@ -46,7 +46,7 @@ export class MerchantService {
 
   async getMerchantById(id: string) {
     const merchant = await this.db.queryOne(
-      `SELECT m.*, c.name as category_name, c.code as category_code
+      `SELECT m.*, c.name as category_name, c.code as category_code, c.translations as category_translations
        FROM merchants m
        LEFT JOIN categories c ON m.category_id = c.id
        WHERE m.id = $1`,
@@ -70,7 +70,9 @@ export class MerchantService {
 
   async getBranchById(branchId: string) {
     const branch = await this.db.queryOne(
-      `SELECT b.*, m.name as merchant_name, m.cover_image, m.category_id, c.name as category_name
+      `SELECT b.*, b.translations as branch_translations, b.address_translations as branch_address_translations,
+              m.name as merchant_name, m.translations as merchant_translations, m.address_translations as merchant_address_translations,
+              m.cover_image, m.category_id, c.name as category_name, c.translations as category_translations
        FROM branches b
        JOIN merchants m ON b.merchant_id = m.id
        LEFT JOIN categories c ON m.category_id = c.id

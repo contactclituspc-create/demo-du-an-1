@@ -24,7 +24,7 @@ export const MemberMyQRScreen: React.FC = () => {
       setQrPayload(res.qrPayload);
       setTokenCode(res.tokenCode);
       setTimeLeft(120);
-      showToast('Đã tạo mã thanh toán mới!', 'success');
+      showToast(t.qrGeneratedToast, 'success');
     } catch {
       const fallbackCode = `MEM_${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
       setQrPayload(`MEMBER_QR:${fallbackCode}`);
@@ -57,11 +57,11 @@ export const MemberMyQRScreen: React.FC = () => {
   };
 
   const maskedPhone = user?.phone ? `••${user.phone.slice(-4)}` : '••4821';
-  const cleanName = user?.fullName?.replace(/\s*\(.*?\)\s*/g, '').trim() || 'Minh Anh';
+  const cleanName = user?.fullName?.replace(/\s*\(.*?\)\s*/g, '').trim() || t.memberFallback;
 
   return (
     <SafeContainer>
-      <Header title="Mã thanh toán" showBack onBack={goBack} />
+      <Header title={t.myQrTitle} showBack onBack={goBack} />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -70,7 +70,7 @@ export const MemberMyQRScreen: React.FC = () => {
         {/* Stitch B16 High-Contrast White QR Card */}
         <View style={styles.qrCard}>
           <Text style={styles.memberIdentity}>
-            {cleanName} · Mã HV {maskedPhone}
+            {cleanName} · {t.memberCodePrefix} {maskedPhone}
           </Text>
 
           <View style={styles.qrQuietBox}>
@@ -88,12 +88,12 @@ export const MemberMyQRScreen: React.FC = () => {
               color={timeLeft < 20 ? Colors.error : Colors.onTertiary}
             />
             <Text style={[styles.timerText, timeLeft < 20 && { color: Colors.error }]}>
-              Hiệu lực trong {formatTimer(timeLeft)}
+              {t.qrValidForPrefix} {formatTimer(timeLeft)}
             </Text>
           </View>
 
           <Text style={styles.qrGuide}>
-            Đưa mã này cho thu ngân quét. Bạn sẽ cần xác nhận số tiền trên điện thoại trước khi trừ ví.
+            {t.myQrSubtitle}
           </Text>
 
           <Button
@@ -111,7 +111,7 @@ export const MemberMyQRScreen: React.FC = () => {
         <View style={styles.securityCard}>
           <Ionicons name="shield-checkmark-outline" size={20} color={Colors.primary} />
           <Text style={styles.securityText}>
-            Mã dùng một lần, tự huỷ sau 120s và không chứa số dư hay thông tin tài khoản cá nhân.
+            {t.qrSecurityNote}
           </Text>
         </View>
       </ScrollView>

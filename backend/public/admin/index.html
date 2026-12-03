@@ -64,6 +64,11 @@
   <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-border overflow-hidden">
       <div class="bg-primary p-6 text-white text-center relative">
+        <div class="absolute top-3 right-3 flex items-center bg-black/25 p-0.5 rounded-pill text-[11px] font-medium">
+          <button type="button" onclick="setLocale('vi')" data-lang-btn="vi" class="px-2 py-0.5 rounded-pill bg-white text-text-primary font-bold">VI</button>
+          <button type="button" onclick="setLocale('en')" data-lang-btn="en" class="px-2 py-0.5 rounded-pill text-white/80 hover:text-white">EN</button>
+          <button type="button" onclick="setLocale('zh')" data-lang-btn="zh" class="px-2 py-0.5 rounded-pill text-white/80 hover:text-white">中文</button>
+        </div>
         <div class="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-white/20">
           <span class="material-symbols-outlined text-3xl text-tertiary">admin_panel_settings</span>
         </div>
@@ -80,7 +85,7 @@
             <span class="material-symbols-outlined text-sm">lock</span>
             <span data-i18n="securityNoticeTitle">Bảo mật phân quyền nội bộ</span>
           </div>
-          <div data-i18n="securityNoticeDesc">Dùng chung một đường dẫn — giao diện tự động thay đổi theo vai trò sau khi đăng nhập.<br>Mật khẩu demo: <strong>admin123</strong> / <strong>owner123</strong> / <strong>cashier123</strong></div>
+          <div data-i18n-html="securityNoticeDesc">Dùng chung một đường dẫn — giao diện tự động thay đổi theo vai trò sau khi đăng nhập.<br>Mật khẩu demo: <strong>admin123</strong> / <strong>owner123</strong> / <strong>cashier123</strong></div>
         </div>
 
         <form id="login-form" class="space-y-4">
@@ -131,6 +136,9 @@
       </div>
 
       <div class="flex items-center gap-3">
+        <!-- Translator API status indicator -->
+        <span id="web-translator-badge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-pill bg-secondary-container text-secondary text-[11px] font-semibold"></span>
+
         <!-- Language Selector -->
         <div class="flex items-center bg-surface-muted p-1 rounded-pill border border-border text-xs font-medium">
           <button type="button" onclick="setLocale('vi')" id="lang-vi" class="px-2.5 py-1 rounded-pill bg-white shadow-xs text-text-primary font-bold">VI</button>
@@ -166,7 +174,7 @@
         <span class="material-symbols-outlined text-sm">dashboard</span> <span data-i18n="tabDashboard">Tổng quan</span>
       </button>
       <button onclick="switchTab('platform-fund')" id="tab-platform-fund" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm">account_balance_wallet</span> <span>Quỹ Nền Tảng</span>
+        <span class="material-symbols-outlined text-sm">account_balance_wallet</span> <span data-i18n="tabPlatformFund">Quỹ Nền Tảng</span>
       </button>
       <button onclick="switchTab('roles')" id="tab-roles" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap">
         <span class="material-symbols-outlined text-sm">manage_accounts</span> <span data-i18n="tabRoles">Quản lý Phân quyền</span>
@@ -181,19 +189,19 @@
         <span class="material-symbols-outlined text-sm">fact_check</span> <span data-i18n="tabReconciliation">Đối soát & Phê duyệt</span>
       </button>
       <button onclick="switchTab('merchant-stats')" id="tab-merchant-stats" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm">store</span> <span>Doanh thu Cơ sở</span>
+        <span class="material-symbols-outlined text-sm">store</span> <span data-i18n="tabMerchantStats">Doanh thu Cơ sở</span>
       </button>
       <button onclick="switchTab('withdraw')" id="tab-withdraw" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm">account_balance</span> <span>Rút tiền Đối tác</span>
+        <span class="material-symbols-outlined text-sm">account_balance</span> <span data-i18n="tabWithdraw">Rút tiền Đối tác</span>
       </button>
       <button onclick="switchTab('owner-cashiers')" id="tab-owner-cashiers" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap" style="display:none">
-        <span class="material-symbols-outlined text-sm">badge</span> <span>Nhân viên Thu ngân</span>
+        <span class="material-symbols-outlined text-sm">badge</span> <span data-i18n="tabOwnerCashiers">Nhân viên Thu ngân</span>
       </button>
       <button onclick="switchTab('cashier-qr')" id="tab-cashier-qr" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap" style="display:none">
-        <span class="material-symbols-outlined text-sm">qr_code_2</span> <span>Tạo mã QR thu tiền</span>
+        <span class="material-symbols-outlined text-sm">qr_code_2</span> <span data-i18n="tabCashierQr">Tạo mã QR thu tiền</span>
       </button>
       <button onclick="switchTab('cashier-history')" id="tab-cashier-history" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap" style="display:none">
-        <span class="material-symbols-outlined text-sm">receipt_long</span> <span>Lịch sử ca làm việc</span>
+        <span class="material-symbols-outlined text-sm">receipt_long</span> <span data-i18n="tabCashierHistory">Lịch sử ca làm việc</span>
       </button>
       <button onclick="switchTab('ledger')" id="tab-ledger" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap">
         <span class="material-symbols-outlined text-sm">account_balance_wallet</span> <span data-i18n="tabLedger">Sổ cái Tài chính</span>
@@ -207,31 +215,31 @@
     <!-- TAB: PLATFORM FUND (Admin only) -->
     <section id="pane-platform-fund" class="hidden space-y-6">
       <div>
-        <h2 class="text-base font-bold text-text-primary">Quỹ Nền Tảng & Lãi Ròng</h2>
-        <p class="text-xs text-text-secondary">Dòng tiền thực tế, hoa hồng nền tảng và rút lợi nhuận</p>
+        <h2 data-i18n="fundHeading" class="text-base font-bold text-text-primary">Quỹ Nền Tảng & Lãi Ròng</h2>
+        <p data-i18n="fundSub" class="text-xs text-text-secondary">Dòng tiền thực tế, hoa hồng nền tảng và rút lợi nhuận</p>
       </div>
 
       <!-- KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-surface p-5 rounded-2xl border-2 border-primary shadow-xs">
-          <div class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Quỹ Tiền Mặt</div>
+          <div data-i18n="fundCashLabel" class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Quỹ Tiền Mặt</div>
           <div id="fund-cash" class="text-2xl font-extrabold text-primary tabular-nums">0 đ</div>
-          <div class="text-xs text-text-secondary mt-1">Tổng khách đã nạp vào ví</div>
+          <div data-i18n="fundCashSub" class="text-xs text-text-secondary mt-1">Tổng khách đã nạp vào ví</div>
         </div>
         <div class="bg-surface p-5 rounded-2xl border border-warning/40 shadow-xs">
-          <div class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Nghĩa Vụ Đối Tác</div>
+          <div data-i18n="fundPendingLabel" class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Nghĩa Vụ Đối Tác</div>
           <div id="fund-pending" class="text-2xl font-extrabold text-warning tabular-nums">0 đ</div>
-          <div class="text-xs text-text-secondary mt-1">Phần 70% chưa giải ngân</div>
+          <div data-i18n="fundPendingSub" class="text-xs text-text-secondary mt-1">Phần 70% chưa giải ngân</div>
         </div>
         <div class="bg-surface p-5 rounded-2xl border border-success/40 shadow-xs">
-          <div class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Hoa Hồng (30%)</div>
+          <div data-i18n="fundCommissionLabel" class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Hoa Hồng (30%)</div>
           <div id="fund-commission" class="text-2xl font-extrabold text-success tabular-nums">0 đ</div>
-          <div class="text-xs text-text-secondary mt-1">Thu từ giao dịch thanh toán</div>
+          <div data-i18n="fundCommissionSub" class="text-xs text-text-secondary mt-1">Thu từ giao dịch thanh toán</div>
         </div>
         <div id="fund-net-card" class="bg-surface p-5 rounded-2xl border-2 border-success shadow-xs">
-          <div class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Lãi Ròng Khả Dụng</div>
+          <div data-i18n="fundNetLabel" class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Lãi Ròng Khả Dụng</div>
           <div id="fund-net" class="text-2xl font-extrabold text-success tabular-nums">0 đ</div>
-          <div class="text-xs text-text-secondary mt-1">Hoa hồng - Tiền thưởng - Đã rút</div>
+          <div data-i18n="fundNetSub" class="text-xs text-text-secondary mt-1">Hoa hồng - Tiền thưởng - Đã rút</div>
         </div>
       </div>
 
@@ -239,35 +247,35 @@
       <div id="fund-alert" class="hidden p-4 bg-error-container border border-error/30 rounded-2xl flex items-start gap-3">
         <span class="material-symbols-outlined text-error text-2xl">warning</span>
         <div>
-          <div class="text-sm font-bold text-error">⚠️ Quỹ tiền mặt thấp hơn nghĩa vụ đối tác!</div>
-          <div class="text-xs text-error/80 mt-0.5">Cần kiểm tra lại dòng tiền trước khi giải ngân thêm.</div>
+          <div data-i18n="fundLowTitle" class="text-sm font-bold text-error">⚠️ Quỹ tiền mặt thấp hơn nghĩa vụ đối tác!</div>
+          <div data-i18n="fundLowSub" class="text-xs text-error/80 mt-0.5">Cần kiểm tra lại dòng tiền trước khi giải ngân thêm.</div>
         </div>
       </div>
 
       <!-- Rút lãi Admin -->
       <div class="max-w-md bg-surface rounded-2xl border-2 border-success/30 shadow-xs p-5 space-y-4">
         <h3 class="text-xs font-bold text-text-primary uppercase tracking-wider border-b border-border pb-3 flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-success">output</span> Rút Lợi Nhuận Nền Tảng
+          <span class="material-symbols-outlined text-sm text-success">output</span> <span data-i18n="profitWithdrawTitle">Rút Lợi Nhuận Nền Tảng</span>
         </h3>
         <div class="p-3 bg-success-container rounded-xl text-xs">
-          <div class="text-text-secondary">Lãi ròng khả dụng:</div>
+          <div data-i18n="profitAvailableLabel" class="text-text-secondary">Lãi ròng khả dụng:</div>
           <div id="profit-available" class="text-xl font-extrabold text-success tabular-nums mt-0.5">0 đ</div>
         </div>
         <div class="space-y-3 text-xs">
           <div>
-            <label class="block font-semibold mb-1">Tên ngân hàng</label>
-            <input type="text" id="profit-bank-name" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: Vietcombank, MB Bank">
+            <label data-i18n="bankNameLabel" class="block font-semibold mb-1">Tên ngân hàng</label>
+            <input type="text" id="profit-bank-name" data-i18n-placeholder="bankNamePlaceholder" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: Vietcombank, MB Bank">
           </div>
           <div>
-            <label class="block font-semibold mb-1">Số tài khoản</label>
-            <input type="text" id="profit-bank-acc" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: 1234567890">
+            <label data-i18n="bankAccLabel" class="block font-semibold mb-1">Số tài khoản</label>
+            <input type="text" id="profit-bank-acc" data-i18n-placeholder="bankAccPlaceholder" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: 1234567890">
           </div>
           <div>
-            <label class="block font-semibold mb-1">Số tiền muốn rút (VND)</label>
+            <label data-i18n="withdrawAmountLabel" class="block font-semibold mb-1">Số tiền muốn rút (VND)</label>
             <input type="number" id="profit-amount" class="w-full px-3 py-2 border border-border rounded-lg tabular-nums" step="100000">
           </div>
           <button onclick="submitProfitWithdraw()" class="w-full py-2.5 bg-success hover:bg-emerald-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow">
-            <span class="material-symbols-outlined text-sm">output</span> Tạo lệnh rút lãi
+            <span class="material-symbols-outlined text-sm">output</span> <span data-i18n="profitWithdrawBtn">Tạo lệnh rút lãi</span>
           </button>
         </div>
       </div>
@@ -309,7 +317,7 @@
             <span class="material-symbols-outlined text-warning text-xl">pending_actions</span>
           </div>
           <div id="kpi-pending" class="text-2xl font-extrabold text-warning tabular-nums">0 đ</div>
-          <div id="kpi-pending-count" class="text-xs text-text-secondary mt-1 tabular-nums">0 kỳ đang chờ duyệt</div>
+          <div id="kpi-pending-count" data-i18n="kpiPendingCountInit" class="text-xs text-text-secondary mt-1 tabular-nums">0 kỳ đang chờ duyệt</div>
         </div>
       </div>
 
@@ -349,7 +357,7 @@
           <p data-i18n="rolesSub" class="text-xs text-text-secondary">Phân quyền Quản trị, Chủ cơ sở, Nhân viên thu ngân và Hội viên đồng bộ với DB</p>
         </div>
         <div class="flex items-center gap-2">
-          <input type="text" id="user-search-input" oninput="loadUsersList()" class="px-3 py-2 text-xs border border-border rounded-xl bg-white w-56 focus:outline-none focus:border-primary" placeholder="Tìm email, tên, SĐT...">
+          <input type="text" id="user-search-input" data-i18n-placeholder="userSearchPlaceholder" oninput="loadUsersList()" class="px-3 py-2 text-xs border border-border rounded-xl bg-white w-56 focus:outline-none focus:border-primary" placeholder="Tìm email, tên, SĐT...">
           <button onclick="openCreateUserModal()" class="px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow whitespace-nowrap">
             <span class="material-symbols-outlined text-sm">person_add</span>
             <span data-i18n="addUserBtn">Cấp tài khoản mới</span>
@@ -414,14 +422,14 @@
               <span class="material-symbols-outlined text-sm text-tertiary">preview</span>
               <span data-i18n="livePreviewTitle">Xem trước thẻ Mobile</span>
             </span>
-            <span class="text-[10px] bg-primary-container text-primary font-bold px-2 py-0.5 rounded-pill">Mobile Card</span>
+            <span data-i18n="mobileCardBadge" class="text-[10px] bg-primary-container text-primary font-bold px-2 py-0.5 rounded-pill">Mobile Card</span>
           </div>
 
           <div id="preview-package-card" class="p-5 rounded-2xl bg-gradient-to-br from-primary to-secondary text-white shadow-lg space-y-3">
             <div class="flex justify-between items-start">
               <div>
                 <span data-i18n="popularTag" class="text-[10px] font-bold uppercase tracking-wider text-tertiary">Phổ biến nhất</span>
-                <h4 id="preview-pkg-name" class="text-base font-bold text-white mt-0.5">Gói VIP Vàng</h4>
+                <h4 id="preview-pkg-name" data-db-text="Gói VIP Vàng" data-db-tr='{"vi":"Gói VIP Vàng","en":"VIP Gold Pack","zh":"黄金VIP充值包"}' class="text-base font-bold text-white mt-0.5">Gói VIP Vàng</h4>
               </div>
               <span id="preview-pkg-pct" class="px-2 py-0.5 bg-tertiary text-on-tertiary text-[10px] font-extrabold rounded-pill">+7.5%</span>
             </div>
@@ -550,7 +558,7 @@
         <div class="flex justify-between items-start border-b border-border pb-3">
           <div>
             <h3 data-i18n="drawerTitle" class="text-sm font-bold text-text-primary">Phê duyệt Kỳ Đối Soát (Maker-Checker Review)</h3>
-            <p class="text-xs text-text-secondary mt-0.5" id="drawer-batch-info">Kỳ: -</p>
+            <p class="text-xs text-text-secondary mt-0.5" id="drawer-batch-info" data-i18n="drawerBatchInfoInit">-</p>
           </div>
           <button onclick="closeDrawer()" class="text-text-secondary hover:text-text-primary p-1">
             <span class="material-symbols-outlined">close</span>
@@ -560,7 +568,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           <div class="p-3 bg-surface-muted rounded-xl">
             <div data-i18n="thTxCount" class="text-text-secondary">Số giao dịch:</div>
-            <div id="drawer-tx-count" class="text-base font-bold text-text-primary tabular-nums mt-1">0 GD</div>
+            <div id="drawer-tx-count" class="text-base font-bold text-text-primary tabular-nums mt-1">0</div>
           </div>
           <div class="p-3 bg-surface-muted rounded-xl">
             <div data-i18n="thTotalGmv" class="text-text-secondary">Tổng doanh thu (GMV):</div>
@@ -574,7 +582,7 @@
 
         <div>
           <label data-i18n="auditNoteLabel" class="block text-xs font-semibold text-text-primary mb-1">Ghi chú kiểm toán (Audit Log Note)</label>
-          <textarea id="drawer-audit-note" rows="2" class="w-full p-2.5 text-xs border border-border rounded-lg focus:outline-none focus:border-primary" placeholder="Ghi chú lý do phê duyệt hoặc từ chối..."></textarea>
+          <textarea id="drawer-audit-note" data-i18n-placeholder="auditNotePlaceholder" rows="2" class="w-full p-2.5 text-xs border border-border rounded-lg focus:outline-none focus:border-primary" placeholder="Ghi chú lý do phê duyệt hoặc từ chối..."></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -591,8 +599,8 @@
     <!-- TAB 7: MERCHANT STATS -->
     <section id="pane-merchant-stats" class="hidden space-y-6">
       <div>
-        <h2 class="text-base font-bold text-text-primary">Thống kê Doanh thu & Rút tiền</h2>
-        <p class="text-xs text-text-secondary">Doanh thu, phí hoa hồng và gửi yêu cầu rút tiền về ngân hàng</p>
+        <h2 data-i18n="merchantStatsHeading" class="text-base font-bold text-text-primary">Thống kê Doanh thu & Rút tiền</h2>
+        <p data-i18n="merchantStatsSub" class="text-xs text-text-secondary">Doanh thu, phí hoa hồng và gửi yêu cầu rút tiền về ngân hàng</p>
       </div>
       <div id="merchant-stats-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
       <div class="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
@@ -600,14 +608,14 @@
           <table class="w-full text-xs text-left">
             <thead class="bg-surface-muted text-text-secondary uppercase text-[10px] tracking-wider border-b border-border">
               <tr>
-                <th class="py-3 px-4">Cơ sở</th>
-                <th class="py-3 px-4">Số GD</th>
-                <th class="py-3 px-4">Tổng hóa đơn gốc</th>
-                <th class="py-3 px-4">Phí nền tảng (30%)</th>
-                <th class="py-3 px-4">Thực nhận (70%)</th>
-                <th class="py-3 px-4">Đã giải ngân</th>
-                <th class="py-3 px-4 text-warning font-bold">Còn chờ rút</th>
-                <th class="py-3 px-4 text-right">Thao tác</th>
+                <th data-i18n="thVenue" class="py-3 px-4">Cơ sở</th>
+                <th data-i18n="thTxCount" class="py-3 px-4">Số GD</th>
+                <th data-i18n="thTotalOriginalBill" class="py-3 px-4">Tổng hóa đơn gốc</th>
+                <th data-i18n="thPlatformFee30" class="py-3 px-4">Phí nền tảng (30%)</th>
+                <th data-i18n="thNet70" class="py-3 px-4">Thực nhận (70%)</th>
+                <th data-i18n="thSettled" class="py-3 px-4">Đã giải ngân</th>
+                <th data-i18n="thPendingWithdraw" class="py-3 px-4 text-warning font-bold">Còn chờ rút</th>
+                <th data-i18n="thActions" class="py-3 px-4 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody id="merchant-stats-tbody" class="divide-y divide-border"></tbody>
@@ -619,34 +627,34 @@
       <div id="withdraw-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
         <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl border border-border space-y-4">
           <div class="flex items-center justify-between border-b border-border pb-3">
-            <h3 class="text-sm font-bold text-text-primary">Gửi Yêu cầu Rút tiền</h3>
+            <h3 data-i18n="withdrawModalTitle" class="text-sm font-bold text-text-primary">Gửi Yêu cầu Rút tiền</h3>
             <button onclick="closeWithdrawModal()" class="text-text-secondary hover:text-text-primary"><span class="material-symbols-outlined">close</span></button>
           </div>
           <div class="text-xs space-y-3">
             <div id="withdraw-merchant-info" class="p-3 bg-surface-muted rounded-xl">
               <div id="withdraw-merchant-name" class="font-bold text-text-primary text-sm"></div>
-              <div class="text-text-secondary mt-0.5">Số tiền có thể rút: <span id="withdraw-available" class="font-bold text-primary tabular-nums"></span></div>
+              <div class="text-text-secondary mt-0.5"><span data-i18n="withdrawAvailableLabel">Số tiền có thể rút:</span> <span id="withdraw-available" class="font-bold text-primary tabular-nums"></span></div>
             </div>
             <div>
-              <label class="block font-semibold mb-1">Tên ngân hàng</label>
-              <input type="text" id="withdraw-bank-name" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: Vietcombank, MB Bank...">
+              <label data-i18n="bankNameLabel" class="block font-semibold mb-1">Tên ngân hàng</label>
+              <input type="text" id="withdraw-bank-name" data-i18n-placeholder="bankNamePlaceholder" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: Vietcombank, MB Bank...">
             </div>
             <div>
-              <label class="block font-semibold mb-1">Số tài khoản</label>
-              <input type="text" id="withdraw-bank-acc" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: 1234567890">
+              <label data-i18n="bankAccLabel" class="block font-semibold mb-1">Số tài khoản</label>
+              <input type="text" id="withdraw-bank-acc" data-i18n-placeholder="bankAccPlaceholder" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: 1234567890">
             </div>
             <div>
-              <label class="block font-semibold mb-1">Số tiền muốn rút (VND)</label>
+              <label data-i18n="withdrawAmountLabel" class="block font-semibold mb-1">Số tiền muốn rút (VND)</label>
               <input type="number" id="withdraw-amount-input" class="w-full px-3 py-2 border border-border rounded-lg tabular-nums" step="100000">
             </div>
             <div class="p-3 bg-warning-container rounded-xl text-warning text-[11px]">
               <span class="material-symbols-outlined text-sm align-middle">info</span>
-              Yêu cầu sẽ được Admin xem xét và chuyển khoản trong 1-2 ngày làm việc.
+              <span data-i18n="withdrawNotice">Yêu cầu sẽ được Admin xem xét và chuyển khoản trong 1-2 ngày làm việc.</span>
             </div>
             <div class="flex gap-2 pt-1">
-              <button onclick="closeWithdrawModal()" class="flex-1 py-2.5 border border-border rounded-xl font-semibold hover:bg-surface-muted">Huỷ</button>
+              <button onclick="closeWithdrawModal()" data-i18n="cancelBtn" class="flex-1 py-2.5 border border-border rounded-xl font-semibold hover:bg-surface-muted">Huỷ</button>
               <button onclick="submitWithdrawRequest()" class="flex-1 py-2.5 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover flex items-center justify-center gap-1">
-                <span class="material-symbols-outlined text-sm">account_balance</span> Gửi yêu cầu
+                <span class="material-symbols-outlined text-sm">account_balance</span> <span data-i18n="submitWithdrawBtn">Gửi yêu cầu</span>
               </button>
             </div>
           </div>
@@ -658,11 +666,11 @@
     <section id="pane-withdraw" class="hidden space-y-6">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-text-primary">Yêu cầu Rút tiền Đối tác</h2>
-          <p class="text-xs text-text-secondary">Duyệt giải ngân số tiền thực nhận sau khi trừ hoa hồng nền tảng</p>
+          <h2 data-i18n="withdrawHeading" class="text-base font-bold text-text-primary">Yêu cầu Rút tiền Đối tác</h2>
+          <p data-i18n="withdrawSub" class="text-xs text-text-secondary">Duyệt giải ngân số tiền thực nhận sau khi trừ hoa hồng nền tảng</p>
         </div>
         <button onclick="loadWithdrawRequests()" class="px-4 py-2 bg-surface border border-border text-xs font-semibold rounded-xl hover:bg-surface-muted flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm">refresh</span> Làm mới
+          <span class="material-symbols-outlined text-sm">refresh</span> <span data-i18n="refreshBtn">Làm mới</span>
         </button>
       </div>
       <div class="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
@@ -670,13 +678,13 @@
           <table class="w-full text-xs text-left">
             <thead class="bg-surface-muted text-text-secondary uppercase text-[10px] tracking-wider border-b border-border">
               <tr>
-                <th class="py-3 px-4">Mã yêu cầu</th>
-                <th class="py-3 px-4">Cơ sở</th>
-                <th class="py-3 px-4">Số tiền giải ngân</th>
-                <th class="py-3 px-4">Ngân hàng / STK</th>
-                <th class="py-3 px-4">Thời gian</th>
-                <th class="py-3 px-4">Trạng thái</th>
-                <th class="py-3 px-4 text-right">Thao tác</th>
+                <th data-i18n="thRequestId" class="py-3 px-4">Mã yêu cầu</th>
+                <th data-i18n="thVenue" class="py-3 px-4">Cơ sở</th>
+                <th data-i18n="thDisburseAmount" class="py-3 px-4">Số tiền giải ngân</th>
+                <th data-i18n="thBankAcc" class="py-3 px-4">Ngân hàng / STK</th>
+                <th data-i18n="thTime" class="py-3 px-4">Thời gian</th>
+                <th data-i18n="thStatus" class="py-3 px-4">Trạng thái</th>
+                <th data-i18n="thActions" class="py-3 px-4 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody id="withdraw-tbody" class="divide-y divide-border"></tbody>
@@ -689,21 +697,21 @@
     <section id="pane-owner-cashiers" class="hidden space-y-6">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-text-primary">Quản lý Nhân viên Thu ngân</h2>
-          <p id="owner-cashier-sub" class="text-xs text-text-secondary">Thêm và quản lý nhân viên thu ngân tại cơ sở của bạn</p>
+          <h2 data-i18n="ownerCashiersHeading" class="text-base font-bold text-text-primary">Quản lý Nhân viên Thu ngân</h2>
+          <p id="owner-cashier-sub" data-i18n="ownerCashiersSub" class="text-xs text-text-secondary">Thêm và quản lý nhân viên thu ngân tại cơ sở của bạn</p>
         </div>
         <button onclick="openCreateCashierModal()" class="px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow">
-          <span class="material-symbols-outlined text-sm">person_add</span> Thêm Thu ngân
+          <span class="material-symbols-outlined text-sm">person_add</span> <span data-i18n="addCashierBtn">Thêm Thu ngân</span>
         </button>
       </div>
       <div class="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
         <table class="w-full text-xs text-left">
           <thead class="bg-surface-muted text-text-secondary uppercase text-[10px] tracking-wider border-b border-border">
             <tr>
-              <th class="py-3 px-4">Họ tên</th>
-              <th class="py-3 px-4">Email / SĐT</th>
-              <th class="py-3 px-4">Chi nhánh</th>
-              <th class="py-3 px-4">Trạng thái</th>
+              <th data-i18n="thFullName" class="py-3 px-4">Họ tên</th>
+              <th data-i18n="thContact" class="py-3 px-4">Email / SĐT</th>
+              <th data-i18n="thBranch" class="py-3 px-4">Chi nhánh</th>
+              <th data-i18n="thStatus" class="py-3 px-4">Trạng thái</th>
             </tr>
           </thead>
           <tbody id="owner-cashiers-tbody" class="divide-y divide-border"></tbody>
@@ -714,45 +722,45 @@
     <!-- TAB: CASHIER QR (Thu ngân tạo QR) -->
     <section id="pane-cashier-qr" class="hidden space-y-6">
       <div>
-        <h2 class="text-base font-bold text-text-primary">Tạo mã QR Thu tiền</h2>
-        <p class="text-xs text-text-secondary">Nhập số tiền hóa đơn → tạo QR → khách quét thanh toán bằng ví hội viên</p>
+        <h2 data-i18n="cashierQrHeading" class="text-base font-bold text-text-primary">Tạo mã QR Thu tiền</h2>
+        <p data-i18n="cashierQrSub" class="text-xs text-text-secondary">Nhập số tiền hóa đơn → tạo QR → khách quét thanh toán bằng ví hội viên</p>
       </div>
       <div class="max-w-md mx-auto bg-surface rounded-2xl border border-border shadow-xs p-6 space-y-5">
         <div>
-          <label class="block text-xs font-semibold text-text-primary mb-1.5">Số tiền hóa đơn (VND)</label>
+          <label data-i18n="calcBillLabel" class="block text-xs font-semibold text-text-primary mb-1.5">Số tiền hóa đơn (VND)</label>
           <input type="number" id="qr-bill-amount" value="500000" step="50000" min="10000"
             class="w-full px-4 py-3 text-lg font-bold border-2 border-border rounded-xl focus:outline-none focus:border-primary tabular-nums text-center"
             oninput="updateQRPreview()">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-text-primary mb-1.5">Số bàn / Ghi chú (tùy chọn)</label>
-          <input type="text" id="qr-table-name" placeholder="VD: Bàn 05, Phòng KTV 02..."
+          <label data-i18n="qrTableLabel" class="block text-xs font-semibold text-text-primary mb-1.5">Số bàn / Ghi chú (tùy chọn)</label>
+          <input type="text" id="qr-table-name" data-i18n-placeholder="qrTablePlaceholder" placeholder="VD: Bàn 05, Phòng KTV 02..."
             class="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:border-primary">
         </div>
         <div id="qr-preview-box" class="bg-surface-muted rounded-2xl p-4 space-y-2 text-xs border border-border">
           <div class="flex justify-between">
-            <span class="text-text-secondary">Hóa đơn gốc:</span>
+            <span data-i18n="qrGrossLabel" class="text-text-secondary">Hóa đơn gốc:</span>
             <span id="qr-gross" class="font-bold tabular-nums">500,000 đ</span>
           </div>
           <div class="flex justify-between text-success">
-            <span>Chiết khấu hội viên (10%):</span>
+            <span data-i18n="qrDiscountLabel">Chiết khấu hội viên (10%):</span>
             <span id="qr-discount" class="font-bold tabular-nums">-50,000 đ</span>
           </div>
           <div class="flex justify-between border-t border-border pt-2 text-primary font-extrabold">
-            <span>Khách thực trả:</span>
+            <span data-i18n="qrPayableLabel">Khách thực trả:</span>
             <span id="qr-payable" class="tabular-nums text-base">450,000 đ</span>
           </div>
         </div>
         <button onclick="generateCashierQR()" class="w-full py-3 bg-primary hover:bg-primary-hover text-white font-bold rounded-xl shadow flex items-center justify-center gap-2">
-          <span class="material-symbols-outlined">qr_code_2</span> Tạo mã QR Thu tiền
+          <span class="material-symbols-outlined">qr_code_2</span> <span data-i18n="generateQrBtn">Tạo mã QR Thu tiền</span>
         </button>
         <div id="cashier-qr-result" class="hidden text-center space-y-3">
           <div class="p-4 bg-success-container rounded-xl border border-success/30">
-            <div class="text-success font-bold text-sm mb-1">✅ Đã tạo yêu cầu thanh toán</div>
+            <div data-i18n="qrCreatedTitle" class="text-success font-bold text-sm mb-1">✅ Đã tạo yêu cầu thanh toán</div>
             <div id="cashier-qr-code" class="font-mono font-bold text-primary text-lg"></div>
             <div id="cashier-qr-amount" class="text-xs text-text-secondary mt-1"></div>
           </div>
-          <p class="text-xs text-text-secondary">Khách mở App → Quét mã → Xác nhận thanh toán</p>
+          <p data-i18n="qrCreatedHint" class="text-xs text-text-secondary">Khách mở App → Quét mã → Xác nhận thanh toán</p>
         </div>
       </div>
     </section>
@@ -761,11 +769,11 @@
     <section id="pane-cashier-history" class="hidden space-y-6">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-text-primary">Lịch sử Giao dịch trong Ca</h2>
-          <p class="text-xs text-text-secondary">Danh sách giao dịch thu ngân hôm nay tại quầy của bạn</p>
+          <h2 data-i18n="cashierHistoryHeading" class="text-base font-bold text-text-primary">Lịch sử Giao dịch trong Ca</h2>
+          <p data-i18n="cashierHistorySub" class="text-xs text-text-secondary">Danh sách giao dịch thu ngân hôm nay tại quầy của bạn</p>
         </div>
         <button onclick="loadCashierHistory()" class="px-3 py-2 border border-border rounded-xl text-xs font-semibold hover:bg-surface-muted flex items-center gap-1">
-          <span class="material-symbols-outlined text-sm">refresh</span> Làm mới
+          <span class="material-symbols-outlined text-sm">refresh</span> <span data-i18n="refreshBtn">Làm mới</span>
         </button>
       </div>
       <div id="cashier-shift-summary" class="grid grid-cols-3 gap-4"></div>
@@ -774,13 +782,13 @@
           <table class="w-full text-xs text-left">
             <thead class="bg-surface-muted text-text-secondary uppercase text-[10px] tracking-wider border-b border-border">
               <tr>
-                <th class="py-3 px-4">Thời gian</th>
-                <th class="py-3 px-4">Mã GD</th>
-                <th class="py-3 px-4">Hội viên</th>
-                <th class="py-3 px-4">Hóa đơn gốc</th>
-                <th class="py-3 px-4">Chiết khấu</th>
-                <th class="py-3 px-4">Thực thu</th>
-                <th class="py-3 px-4">Trạng thái</th>
+                <th data-i18n="thTime" class="py-3 px-4">Thời gian</th>
+                <th data-i18n="thTxCode" class="py-3 px-4">Mã GD</th>
+                <th data-i18n="thMember" class="py-3 px-4">Hội viên</th>
+                <th data-i18n="thOriginalBill" class="py-3 px-4">Hóa đơn gốc</th>
+                <th data-i18n="thDiscount" class="py-3 px-4">Chiết khấu</th>
+                <th data-i18n="thCollected" class="py-3 px-4">Thực thu</th>
+                <th data-i18n="thStatus" class="py-3 px-4">Trạng thái</th>
               </tr>
             </thead>
             <tbody id="cashier-history-tbody" class="divide-y divide-border"></tbody>
@@ -828,7 +836,7 @@
       <form id="form-package" class="space-y-3 text-xs">
         <div>
           <label data-i18n="thPkgName" class="block font-semibold mb-1">Tên gói nạp</label>
-          <input type="text" id="pkg-name-input" required class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: Gói VIP Platinum">
+          <input type="text" id="pkg-name-input" data-i18n-placeholder="pkgNamePlaceholder" required class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: Gói VIP Platinum">
         </div>
         <div>
           <label data-i18n="thPkgAmount" class="block font-semibold mb-1">Số tiền nạp (VND)</label>
@@ -850,7 +858,7 @@
   <div id="modal-role" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl border border-border space-y-4">
       <div class="flex items-center justify-between border-b border-border pb-3">
-        <h3 id="modal-role-title" class="text-sm font-bold text-text-primary">Phân quyền tài khoản</h3>
+        <h3 id="modal-role-title" data-i18n="roleModalTitle" class="text-sm font-bold text-text-primary">Phân quyền tài khoản</h3>
         <button onclick="closeRoleModal()" class="text-text-secondary hover:text-text-primary"><span class="material-symbols-outlined">close</span></button>
       </div>
       <form id="form-role" class="space-y-3 text-xs">
@@ -858,14 +866,14 @@
         <div id="create-user-fields" class="space-y-3 hidden">
           <div>
             <label data-i18n="thFullName" class="block font-semibold mb-1">Họ tên</label>
-            <input type="text" id="new-user-name" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="Nguyễn Văn A">
+            <input type="text" id="new-user-name" data-i18n-placeholder="newUserNamePlaceholder" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="Nguyễn Văn A">
           </div>
           <div>
-            <label class="block font-semibold mb-1">Email</label>
+            <label data-i18n="emailLabel" class="block font-semibold mb-1">Email</label>
             <input type="email" id="new-user-email" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="staff@domain.vn">
           </div>
           <div>
-            <label class="block font-semibold mb-1">SĐT</label>
+            <label data-i18n="phoneLabel" class="block font-semibold mb-1">SĐT</label>
             <input type="text" id="new-user-phone" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="0901234567">
           </div>
         </div>
@@ -878,10 +886,10 @@
         <div>
           <label data-i18n="selectRoleLabel" class="block font-semibold mb-1">Vai trò hệ thống</label>
           <select id="role-select" onchange="toggleMerchantFields()" class="w-full px-3 py-2 border border-border rounded-lg">
-            <option value="MEMBER">MEMBER — Khách hàng / Hội viên</option>
-            <option value="CASHIER">CASHIER — Nhân viên thu ngân</option>
-            <option value="MERCHANT_OWNER">MERCHANT_OWNER — Chủ cơ sở</option>
-            <option value="ADMIN">ADMIN — Quản trị viên hệ thống</option>
+            <option value="MEMBER" data-i18n="roleOptMember">MEMBER — Khách hàng / Hội viên</option>
+            <option value="CASHIER" data-i18n="roleOptCashier">CASHIER — Nhân viên thu ngân</option>
+            <option value="MERCHANT_OWNER" data-i18n="roleOptOwner">MERCHANT_OWNER — Chủ cơ sở</option>
+            <option value="ADMIN" data-i18n="roleOptAdmin">ADMIN — Quản trị viên hệ thống</option>
           </select>
         </div>
 
@@ -908,29 +916,29 @@
   <div id="modal-cashier" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl border border-border space-y-4">
       <div class="flex items-center justify-between border-b border-border pb-3">
-        <h3 class="text-sm font-bold text-text-primary">Thêm Nhân viên Thu ngân</h3>
+        <h3 data-i18n="addCashierModalTitle" class="text-sm font-bold text-text-primary">Thêm Nhân viên Thu ngân</h3>
         <button onclick="closeCashierModal()" class="text-text-secondary hover:text-text-primary"><span class="material-symbols-outlined">close</span></button>
       </div>
       <div class="text-xs space-y-3">
         <div>
-          <label class="block font-semibold mb-1">Họ tên nhân viên</label>
-          <input type="text" id="cashier-name" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="Nguyễn Thị B">
+          <label data-i18n="cashierNameLabel" class="block font-semibold mb-1">Họ tên nhân viên</label>
+          <input type="text" id="cashier-name" data-i18n-placeholder="cashierNamePlaceholder" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="Nguyễn Thị B">
         </div>
         <div>
-          <label class="block font-semibold mb-1">Email</label>
+          <label data-i18n="emailLabel" class="block font-semibold mb-1">Email</label>
           <input type="email" id="cashier-email" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="cashier@gmail.com">
         </div>
         <div>
-          <label class="block font-semibold mb-1">Số điện thoại</label>
+          <label data-i18n="phoneFullLabel" class="block font-semibold mb-1">Số điện thoại</label>
           <input type="text" id="cashier-phone" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="0901234567">
         </div>
         <div class="p-3 bg-info-container rounded-xl text-info text-[11px]">
           <span class="material-symbols-outlined text-sm align-middle">info</span>
-          Nhân viên sẽ dùng email này đăng nhập vào Portal với mật khẩu: <strong>cashier123</strong>
+          <span data-i18n-html="cashierPasswordHint">Nhân viên sẽ dùng email này đăng nhập vào Portal với mật khẩu: <strong>cashier123</strong></span>
         </div>
         <div class="flex gap-2 pt-1">
-          <button onclick="closeCashierModal()" class="flex-1 py-2 border border-border rounded-xl font-semibold hover:bg-surface-muted">Huỷ</button>
-          <button onclick="createCashierStaff()" class="flex-1 py-2 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover">Tạo tài khoản</button>
+          <button onclick="closeCashierModal()" data-i18n="cancelBtn" class="flex-1 py-2 border border-border rounded-xl font-semibold hover:bg-surface-muted">Huỷ</button>
+          <button onclick="createCashierStaff()" data-i18n="createAccountBtn" class="flex-1 py-2 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover">Tạo tài khoản</button>
         </div>
       </div>
     </div>
@@ -940,29 +948,29 @@
   <div id="modal-wallet" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl border border-border space-y-4">
       <div class="flex items-center justify-between border-b border-border pb-3">
-        <h3 class="text-sm font-bold text-text-primary">Điều chỉnh Số dư Ví</h3>
+        <h3 data-i18n="walletModalTitle" class="text-sm font-bold text-text-primary">Điều chỉnh Số dư Ví</h3>
         <button onclick="closeWalletModal()" class="text-text-secondary hover:text-text-primary"><span class="material-symbols-outlined">close</span></button>
       </div>
       <div class="text-xs space-y-3">
         <div id="wallet-user-info" class="p-3 bg-surface-muted rounded-xl">
           <div id="wallet-user-name" class="font-bold text-text-primary"></div>
-          <div class="text-text-secondary mt-0.5">Số dư hiện tại: <span id="wallet-current-balance" class="font-bold text-primary tabular-nums"></span></div>
+          <div class="text-text-secondary mt-0.5"><span data-i18n="walletCurrentLabel">Số dư hiện tại:</span> <span id="wallet-current-balance" class="font-bold text-primary tabular-nums"></span></div>
         </div>
         <input type="hidden" id="wallet-user-id">
         <div>
-          <label class="block font-semibold mb-1">Số tiền (VND)</label>
+          <label data-i18n="walletAmountLabel" class="block font-semibold mb-1">Số tiền (VND)</label>
           <input type="number" id="wallet-amount" min="10000" step="100000" value="1000000" class="w-full px-3 py-2 border border-border rounded-lg tabular-nums text-sm">
         </div>
         <div>
-          <label class="block font-semibold mb-1">Ghi chú (tuỳ chọn)</label>
-          <input type="text" id="wallet-note" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="Demo nạp tiền...">
+          <label data-i18n="walletNoteLabel" class="block font-semibold mb-1">Ghi chú (tuỳ chọn)</label>
+          <input type="text" id="wallet-note" data-i18n-placeholder="walletNotePlaceholder" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="Demo nạp tiền...">
         </div>
         <div class="flex gap-2 pt-2">
           <button onclick="adjustWallet('WITHDRAW')" class="flex-1 py-2.5 border-2 border-error text-error font-bold rounded-xl hover:bg-error hover:text-white transition flex items-center justify-center gap-1">
-            <span class="material-symbols-outlined text-sm">arrow_upward</span> Rút tiền
+            <span class="material-symbols-outlined text-sm">arrow_upward</span> <span data-i18n="withdrawActionBtn">Rút tiền</span>
           </button>
           <button onclick="adjustWallet('TOPUP')" class="flex-1 py-2.5 bg-success text-white font-bold rounded-xl hover:bg-emerald-700 transition flex items-center justify-center gap-1">
-            <span class="material-symbols-outlined text-sm">arrow_downward</span> Nạp tiền
+            <span class="material-symbols-outlined text-sm">arrow_downward</span> <span data-i18n="topupActionBtn">Nạp tiền</span>
           </button>
         </div>
       </div>
@@ -987,14 +995,34 @@
     const API_BASE = '/api';
     let currentAdminToken = localStorage.getItem('admin_token') || null;
     let currentLocale = localStorage.getItem('admin_locale') || 'vi';
+    if (!['vi', 'en', 'zh'].includes(currentLocale)) currentLocale = 'vi';
     let cachedMerchants = [];
     let cachedSettlements = [];
+    let cachedPackages = [];
+    let cachedRules = [];
+    let cachedLedger = [];
+    let cachedUsers = [];
+    let cachedMerchantStats = [];
+    let cachedWithdraws = [];
+    let cachedOwnerCashiers = [];
+    let cachedCashierLedger = [];
+    let cachedMetrics = null;
+    let cachedPlatformFund = null;
+    let lastCashierQr = null;
     let activeSettlementId = null;
 
     // ==================== ROLE STATE ====================
     let currentRole = localStorage.getItem('portal_role') || 'ADMIN';
     let currentMerchantId = localStorage.getItem('portal_merchant_id') || null;
     let currentMerchantName = localStorage.getItem('portal_merchant_name') || null;
+    let currentMerchantTranslations = (() => {
+      try {
+        const raw = localStorage.getItem('portal_merchant_translations');
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    })();
 
     // Tab visibility theo role
     const ROLE_TABS = {
@@ -1003,47 +1031,14 @@
       CASHIER: ['cashier-qr', 'cashier-history'],
     };
 
-    function applyRoleUI() {
-      const allTabs = ['dashboard', 'roles', 'packages', 'policies', 'reconciliation', 'merchant-stats', 'withdraw', 'ledger', 'owner-cashiers', 'cashier-qr', 'cashier-history'];
-      const allowedTabs = ROLE_TABS[currentRole] || ROLE_TABS.ADMIN;
-
-      allTabs.forEach(t => {
-        const btn = document.getElementById(`tab-${t}`);
-        if (btn) btn.style.display = allowedTabs.includes(t) ? '' : 'none';
-      });
-
-      // Cập nhật header badge role
-      const badge = document.getElementById('portal-role-badge');
-      if (badge) {
-        const labels = { ADMIN: '🔑 Admin', MERCHANT_OWNER: '🏪 Chủ cơ sở', CASHIER: '💳 Thu ngân' };
-        const colors = { ADMIN: 'bg-purple-100 text-purple-800', MERCHANT_OWNER: 'bg-amber-100 text-amber-800', CASHIER: 'bg-blue-100 text-blue-800' };
-        badge.textContent = labels[currentRole] || currentRole;
-        badge.className = `px-2 py-0.5 rounded-pill text-[11px] font-bold ${colors[currentRole] || 'bg-gray-100 text-gray-800'}`;
-      }
-
-      // Hiện merchant name nếu là Owner/Cashier
-      const merchantBadge = document.getElementById('portal-merchant-badge');
-      if (merchantBadge) {
-        if (currentMerchantName && currentRole !== 'ADMIN') {
-          merchantBadge.textContent = currentMerchantName;
-          merchantBadge.style.display = '';
-        } else {
-          merchantBadge.style.display = 'none';
-        }
-      }
-
-      // Điều hướng đến tab mặc định
-      const defaultTab = allowedTabs[0];
-      if (defaultTab) switchTab(defaultTab);
-    }
-
     const I18N = {
       vi: {
+        pageTitle: 'Portal Quản Trị & Đối Soát Hệ Thống',
         loginHeading: 'HỆ THỐNG QUẢN TRỊ NỘI BỘ',
         loginSub: 'Hội viên & Thanh toán QR Đa dịch vụ',
-        loginBadge: 'Chỉ dành riêng cho Quản trị viên (Admin RBAC)',
+        loginBadge: 'Admin • Chủ cơ sở • Thu ngân',
         securityNoticeTitle: 'Bảo mật phân quyền nội bộ',
-        securityNoticeDesc: 'Web Admin không cho phép đăng ký tự do. Tài khoản quản trị phải được cấp quyền bởi Quản trị viên hệ thống.',
+        securityNoticeDesc: 'Dùng chung một đường dẫn — giao diện tự động thay đổi theo vai trò sau khi đăng nhập.<br>Mật khẩu demo: <strong>admin123</strong> / <strong>owner123</strong> / <strong>cashier123</strong>',
         loginEmailLabel: 'Email Quản trị',
         loginPassLabel: 'Mật khẩu hoặc Mã OTP xác thực',
         sendOtpBtn: 'Gửi OTP qua Gmail',
@@ -1051,11 +1046,37 @@
         portalTitle: 'PORTAL QUẢN TRỊ HỘI VIÊN & ĐỐI SOÁT',
         portalSub: 'Nhà hàng • KTV • Massage • Thanh toán QR',
         tabDashboard: 'Tổng quan',
+        tabPlatformFund: 'Quỹ Nền Tảng',
         tabRoles: 'Quản lý Phân quyền',
         tabPackages: 'Quản lý Gói nạp',
         tabPolicies: 'Chính sách Phí & %',
         tabReconciliation: 'Đối soát & Phê duyệt',
+        tabMerchantStats: 'Doanh thu Cơ sở',
+        tabWithdraw: 'Rút tiền Đối tác',
+        tabOwnerCashiers: 'Nhân viên Thu ngân',
+        tabCashierQr: 'Tạo mã QR thu tiền',
+        tabCashierHistory: 'Lịch sử ca làm việc',
         tabLedger: 'Sổ cái Tài chính',
+        fundHeading: 'Quỹ Nền Tảng & Lãi Ròng',
+        fundSub: 'Dòng tiền thực tế, hoa hồng nền tảng và rút lợi nhuận',
+        fundCashLabel: 'Quỹ Tiền Mặt',
+        fundCashSub: 'Tổng khách đã nạp vào ví',
+        fundPendingLabel: 'Nghĩa Vụ Đối Tác',
+        fundPendingSub: 'Phần 70% chưa giải ngân',
+        fundCommissionLabel: 'Hoa Hồng (30%)',
+        fundCommissionSub: 'Thu từ giao dịch thanh toán',
+        fundNetLabel: 'Lãi Ròng Khả Dụng',
+        fundNetSub: 'Hoa hồng - Tiền thưởng - Đã rút',
+        fundLowTitle: '⚠️ Quỹ tiền mặt thấp hơn nghĩa vụ đối tác!',
+        fundLowSub: 'Cần kiểm tra lại dòng tiền trước khi giải ngân thêm.',
+        profitWithdrawTitle: 'Rút Lợi Nhuận Nền Tảng',
+        profitAvailableLabel: 'Lãi ròng khả dụng:',
+        bankNameLabel: 'Tên ngân hàng',
+        bankNamePlaceholder: 'VD: Vietcombank, MB Bank',
+        bankAccLabel: 'Số tài khoản',
+        bankAccPlaceholder: 'VD: 1234567890',
+        withdrawAmountLabel: 'Số tiền muốn rút (VND)',
+        profitWithdrawBtn: 'Tạo lệnh rút lãi',
         kpiMembersLabel: 'Tổng tài khoản',
         kpiMembersSub: 'Đồng bộ trực tiếp từ DB',
         kpiTopupLabel: 'Tổng tiền nạp ví',
@@ -1075,6 +1096,7 @@
         thDesc: 'Mô tả',
         rolesHeading: 'Quản lý Tài khoản & Phân quyền Hệ thống',
         rolesSub: 'Phân quyền Quản trị, Chủ cơ sở, Nhân viên thu ngân và Hội viên đồng bộ với DB',
+        userSearchPlaceholder: 'Tìm email, tên, SĐT...',
         addUserBtn: 'Cấp tài khoản mới',
         thFullName: 'Họ tên',
         thContact: 'Email / SĐT',
@@ -1086,9 +1108,11 @@
         packagesSub: 'Cấu hình gói nạp hội viên, tiền thưởng và đồng bộ trực tiếp lên Mobile App',
         addPkgBtn: 'Thêm gói nạp mới',
         thPkgName: 'Tên gói nạp',
+        pkgNamePlaceholder: 'VD: Gói VIP Platinum',
         thPkgAmount: 'Số tiền nạp',
         thPkgBonus: 'Tiền thưởng',
         livePreviewTitle: 'Xem trước thẻ Mobile',
+        mobileCardBadge: 'Thẻ Mobile',
         popularTag: 'Phổ biến nhất',
         bonusWalletLabel: 'Tặng thêm ví thưởng:',
         policiesHeading: 'Chính sách Phí & Chiết khấu',
@@ -1116,39 +1140,208 @@
         thAuditNote: 'Ghi chú / Kiểm duyệt',
         drawerTitle: 'Phê duyệt Kỳ Đối Soát (Maker-Checker Review)',
         auditNoteLabel: 'Ghi chú kiểm toán (Audit Log Note)',
+        auditNotePlaceholder: 'Ghi chú lý do phê duyệt hoặc từ chối...',
         rejectBtn: 'Từ chối (Reject)',
         approveBtn: 'Phê duyệt & Giải ngân (Approve)',
+        merchantStatsHeading: 'Thống kê Doanh thu & Rút tiền',
+        merchantStatsSub: 'Doanh thu, phí hoa hồng và gửi yêu cầu rút tiền về ngân hàng',
+        thVenue: 'Cơ sở',
+        thTotalOriginalBill: 'Tổng hóa đơn gốc',
+        thPlatformFee30: 'Phí nền tảng (30%)',
+        thNet70: 'Thực nhận (70%)',
+        thSettled: 'Đã giải ngân',
+        thPendingWithdraw: 'Còn chờ rút',
+        withdrawModalTitle: 'Gửi Yêu cầu Rút tiền',
+        withdrawAvailableLabel: 'Số tiền có thể rút:',
+        withdrawNotice: 'Yêu cầu sẽ được Admin xem xét và chuyển khoản trong 1-2 ngày làm việc.',
+        submitWithdrawBtn: 'Gửi yêu cầu',
+        withdrawHeading: 'Yêu cầu Rút tiền Đối tác',
+        withdrawSub: 'Duyệt giải ngân số tiền thực nhận sau khi trừ hoa hồng nền tảng',
+        refreshBtn: 'Làm mới',
+        thRequestId: 'Mã yêu cầu',
+        thDisburseAmount: 'Số tiền giải ngân',
+        thBankAcc: 'Ngân hàng / STK',
+        ownerCashiersHeading: 'Quản lý Nhân viên Thu ngân',
+        ownerCashiersSub: 'Thêm và quản lý nhân viên thu ngân tại cơ sở của bạn',
+        addCashierBtn: 'Thêm Thu ngân',
+        thBranch: 'Chi nhánh',
+        cashierQrHeading: 'Tạo mã QR Thu tiền',
+        cashierQrSub: 'Nhập số tiền hóa đơn → tạo QR → khách quét thanh toán bằng ví hội viên',
+        qrTableLabel: 'Số bàn / Ghi chú (tùy chọn)',
+        qrTablePlaceholder: 'VD: Bàn 05, Phòng KTV 02...',
+        qrGrossLabel: 'Hóa đơn gốc:',
+        qrDiscountLabel: 'Chiết khấu hội viên (10%):',
+        qrPayableLabel: 'Khách thực trả:',
+        generateQrBtn: 'Tạo mã QR Thu tiền',
+        qrCreatedTitle: '✅ Đã tạo yêu cầu thanh toán',
+        qrCreatedHint: 'Khách mở App → Quét mã → Xác nhận thanh toán',
+        cashierHistoryHeading: 'Lịch sử Giao dịch trong Ca',
+        cashierHistorySub: 'Danh sách giao dịch thu ngân hôm nay tại quầy của bạn',
+        thTxCode: 'Mã GD',
+        thMember: 'Hội viên',
+        thOriginalBill: 'Hóa đơn gốc',
+        thDiscount: 'Chiết khấu',
+        thCollected: 'Thực thu',
         ledgerHeading: 'Sổ cái Tài chính & Kiểm toán',
         ledgerSub: 'Nhật ký toàn bộ bút toán Debit/Credit lưu trữ trực tiếp trong cơ sở dữ liệu',
         cancelBtn: 'Huỷ',
         saveBtn: 'Lưu thay đổi',
+        roleModalTitle: 'Phân quyền tài khoản',
+        editRoleModalTitle: 'Cập nhật Phân quyền',
+        newUserNamePlaceholder: 'Nguyễn Văn A',
+        emailLabel: 'Email',
+        phoneLabel: 'SĐT',
+        phoneFullLabel: 'Số điện thoại',
         selectRoleLabel: 'Vai trò hệ thống',
+        roleOptMember: 'MEMBER — Khách hàng / Hội viên',
+        roleOptCashier: 'CASHIER — Nhân viên thu ngân',
+        roleOptOwner: 'MERCHANT_OWNER — Chủ cơ sở',
+        roleOptAdmin: 'ADMIN — Quản trị viên hệ thống',
         selectMerchantLabel: 'Cơ sở trực thuộc (Chủ / Nhân viên)',
         selectBranchLabel: 'Chi nhánh (Tùy chọn)',
+        addCashierModalTitle: 'Thêm Nhân viên Thu ngân',
+        cashierNameLabel: 'Họ tên nhân viên',
+        cashierNamePlaceholder: 'Nguyễn Thị B',
+        cashierPasswordHint: 'Nhân viên sẽ dùng email này đăng nhập vào Portal với mật khẩu: <strong>cashier123</strong>',
+        createAccountBtn: 'Tạo tài khoản',
+        walletModalTitle: 'Điều chỉnh Số dư Ví',
+        walletCurrentLabel: 'Số dư hiện tại:',
+        walletAmountLabel: 'Số tiền (VND)',
+        walletNoteLabel: 'Ghi chú (tuỳ chọn)',
+        walletNotePlaceholder: 'Demo nạp tiền...',
+        withdrawActionBtn: 'Rút tiền',
+        topupActionBtn: 'Nạp tiền',
         footerLeft: '© 2026 Multi-Service Membership & QR Payment Platform',
         activeText: 'Hoạt động',
         pausedText: 'Tạm dừng',
         lockedText: 'Đã khoá',
+        roleBadgeAdmin: '🔑 Admin',
+        roleBadgeOwner: '🏪 Chủ cơ sở',
+        roleBadgeCashier: '💳 Thu ngân',
+        roleTextAdmin: 'Admin',
+        roleTextOwner: 'Chủ cơ sở',
+        roleTextCashier: 'Thu ngân',
+        noAssignOpt: '-- Không gán --',
+        allBranchesOpt: '-- Toàn cơ sở --',
+        assignRoleBtn: 'Phân quyền',
+        walletBtn: 'Nạp/Rút',
+        lockBtn: 'Khoá',
+        unlockBtn: 'Mở',
+        previewBtn: 'Xem trước',
+        pauseBtn: 'Tạm dừng',
+        activateBtn: 'Kích hoạt',
+        systemScopeText: 'Toàn hệ thống',
+        priorityPrefix: 'Ưu tiên',
+        submitReviewBtn: 'Gửi duyệt',
+        approveActionBtn: 'Phê duyệt',
+        makerCheckerBtn: 'Duyệt Maker-Checker',
+        finalizedText: 'Đã chốt',
+        txUnit: 'GD',
+        emptySettlements: 'Chưa có kỳ đối soát nào trong DB.',
+        emptyOwnerCashiers: 'Chưa có nhân viên thu ngân nào.',
+        emptyCashierHistory: 'Chưa có giao dịch nào trong ca.',
+        emptyMerchantStats: 'Chưa có giao dịch nào.',
+        emptyTableData: 'Chưa có dữ liệu.',
+        emptyWithdraws: 'Không có yêu cầu rút tiền nào.',
+        emptyLedger: 'Chưa có bút toán sổ cái nào trong DB.',
+        shiftTodayTx: 'Giao dịch hôm nay',
+        shiftTotalCollected: 'Tổng thu trong ca',
+        shiftTotalDiscount: 'Tổng chiết khấu hội viên',
+        txSuccessBadge: 'Thành công',
+        withdrawBtnShort: 'Rút tiền',
+        settledLabel: 'Đã nhận:',
+        pendingWithdrawLabel: 'Chờ rút:',
+        disbursedBadge: 'Đã giải ngân',
+        paidBadge: '✓ Đã chuyển',
+        pendingApproveBadge: 'Chờ duyệt',
+        approveDisburseBtn: 'Duyệt giải ngân',
+        completedBadge: '✓ Hoàn tất',
+        waitAdminApprove: 'Chờ Admin duyệt',
+        processingText: 'Đang xử lý...',
+        statusLabels: { DRAFT: 'Nháp', SUBMITTED: 'Chờ duyệt', APPROVED: 'Đã duyệt', REJECTED: 'Từ chối', PAID: 'Đã chuyển', PENDING: 'Chờ duyệt' },
+        ruleTypeLabels: { MEMBER_DISCOUNT: 'Chiết khấu hội viên', PLATFORM_COMMISSION: 'Hoa hồng nền tảng', PARTNER_FEE: 'Phí đối tác' },
+        entryTypeLabels: { CREDIT: 'Ghi có (CREDIT)', DEBIT: 'Ghi nợ (DEBIT)' },
+        translatorReady: 'Web Translator: Sẵn sàng',
+        translatorActive: 'Web Translator API: Tự động dịch DB',
+        translatorDownloading: 'Web Translator: Đang tải gói ngôn ngữ...',
+        translatorFallback: 'Web Translator: Dùng bản dịch DB',
         pendingCountFmt: (n) => `${n} kỳ đang chờ duyệt`,
+        netAfterFeeFmt: (n) => `Thực nhận sau phí · ${n} giao dịch`,
+        ownerCashierSubFmt: (name) => `Quản lý thu ngân tại ${name}`,
+        cashierQrAmountFmt: (table, payable) => `${table ? table + ' · ' : ''}Thực thu: ${payable}`,
+        welcomeToastFmt: (name, role) => `Chào mừng ${name}! Vai trò: ${role}`,
+        otpSentFmt: (email) => `Đã gửi OTP đến ${email}`,
+        langChangedFmt: (loc) => `Ngôn ngữ: ${loc.toUpperCase()}`,
+        toastUserCreated: 'Đã tạo tài khoản & phân quyền trong DB!',
+        toastRoleUpdated: 'Đã cập nhật phân quyền thành công!',
+        toastUserStatusUpdated: 'Đã cập nhật trạng thái tài khoản!',
+        toastPackageSaved: 'Đã lưu gói nạp mới vào DB!',
+        toastPackageUpdated: 'Đã cập nhật trạng thái gói nạp!',
+        toastRuleUpdated: 'Đã cập nhật chính sách phí!',
+        toastSettlementCreated: 'Đã tạo kỳ đối soát mới trong cơ sở dữ liệu!',
+        toastSettlementSubmitted: 'Đã chuyển trạng thái sang SUBMITTED!',
+        toastSettlementApproved: 'Đã phê duyệt & cập nhật DB thành công!',
+        toastSettlementRejected: 'Đã từ chối kỳ đối soát & lưu DB.',
+        toastEnterBankAcc: 'Vui lòng nhập tên ngân hàng và số tài khoản',
+        toastMinWithdraw100k: 'Số tiền rút tối thiểu 100,000 đ',
+        toastMinQr10k: 'Số tiền tối thiểu 10,000 đ',
+        toastMinAdjust10k: 'Số tiền tối thiểu 10,000 đ',
+        toastEnterCashierNameEmail: 'Vui lòng nhập họ tên và email',
+        toastCashierCreatedFmt: (name) => `Đã tạo tài khoản thu ngân cho ${name}! Mật khẩu: cashier123`,
+        toastQrCreatedFmt: (code, amt) => `Đã tạo QR ${code} — ${amt}`,
+        toastWithdrawSubmitted: 'Đã gửi yêu cầu rút tiền thành công!',
+        toastWithdrawRefreshed: 'Đã làm mới danh sách yêu cầu rút tiền!',
+        toastWithdrawApproved: 'Đã duyệt giải ngân thành công! Tiền sẽ được chuyển trong 1-2 ngày làm việc.',
+        toastWalletAdjustedFmt: (isTopup, amt, bal) => `${isTopup ? 'Nạp' : 'Rút'} ${amt} thành công! Số dư mới: ${bal}`,
+        makerDefaultNote: 'Maker đã gửi hồ sơ đối soát chờ Checker phê duyệt.',
+        kpiPendingCountInit: '0 kỳ đang chờ duyệt',
+        drawerBatchInfoInit: 'Kỳ: -',
       },
       en: {
-        loginHeading: 'INTERNAL ADMIN PORTAL',
+        pageTitle: 'System Admin & Reconciliation Portal',
+        loginHeading: 'INTERNAL MANAGEMENT PORTAL',
         loginSub: 'Multi-Service Membership & QR Payment',
-        loginBadge: 'Administrators Only (Admin RBAC)',
-        securityNoticeTitle: 'Strict Access Control',
-        securityNoticeDesc: 'Public sign-up is disabled on Web Admin. Accounts must be provisioned and authorized by a System Admin.',
-        loginEmailLabel: 'Admin Email',
+        loginBadge: 'Admin • Merchant Owner • Cashier',
+        securityNoticeTitle: 'Role-Based Access Control',
+        securityNoticeDesc: 'Single portal entry — the workspace adapts automatically by role after sign-in.<br>Demo passwords: <strong>admin123</strong> / <strong>owner123</strong> / <strong>cashier123</strong>',
+        loginEmailLabel: 'Portal Email',
         loginPassLabel: 'Password or OTP Code',
         sendOtpBtn: 'Send Gmail OTP',
-        loginBtn: 'Sign In as Admin',
+        loginBtn: 'Sign In',
         portalTitle: 'MEMBERSHIP & SETTLEMENT ADMIN PORTAL',
         portalSub: 'Restaurant • KTV • Massage • QR Payments',
         tabDashboard: 'Overview',
+        tabPlatformFund: 'Platform Fund',
         tabRoles: 'Roles & Permissions',
         tabPackages: 'Top-up Packages',
         tabPolicies: 'Fee Policies',
         tabReconciliation: 'Settlement & Approval',
+        tabMerchantStats: 'Merchant Revenue',
+        tabWithdraw: 'Partner Withdrawals',
+        tabOwnerCashiers: 'Cashier Staff',
+        tabCashierQr: 'Generate Payment QR',
+        tabCashierHistory: 'Shift History',
         tabLedger: 'Financial Ledger',
+        fundHeading: 'Platform Fund & Net Profit',
+        fundSub: 'Actual cash flow, platform commission, and profit withdrawals',
+        fundCashLabel: 'Cash Fund',
+        fundCashSub: 'Total member wallet top-ups',
+        fundPendingLabel: 'Partner Liabilities',
+        fundPendingSub: 'Unsettled 70% merchant share',
+        fundCommissionLabel: 'Commission (30%)',
+        fundCommissionSub: 'Earned from payment transactions',
+        fundNetLabel: 'Available Net Profit',
+        fundNetSub: 'Commission - Bonuses - Withdrawn',
+        fundLowTitle: '⚠️ Cash fund is lower than partner liabilities!',
+        fundLowSub: 'Please verify cash flow before approving further disbursements.',
+        profitWithdrawTitle: 'Withdraw Platform Profit',
+        profitAvailableLabel: 'Available net profit:',
+        bankNameLabel: 'Bank Name',
+        bankNamePlaceholder: 'E.g.: Vietcombank, MB Bank',
+        bankAccLabel: 'Account Number',
+        bankAccPlaceholder: 'E.g.: 1234567890',
+        withdrawAmountLabel: 'Withdrawal Amount (VND)',
+        profitWithdrawBtn: 'Submit Profit Withdrawal',
         kpiMembersLabel: 'Total Accounts',
         kpiMembersSub: 'Synced directly from DB',
         kpiTopupLabel: 'Total Top-up Volume',
@@ -1168,6 +1361,7 @@
         thDesc: 'Description',
         rolesHeading: 'User Accounts & RBAC Permissions',
         rolesSub: 'Manage Admin, Merchant Owner, Cashier Staff, and Member role assignments in DB',
+        userSearchPlaceholder: 'Search email, name, phone...',
         addUserBtn: 'Provision Account',
         thFullName: 'Full Name',
         thContact: 'Email / Phone',
@@ -1179,9 +1373,11 @@
         packagesSub: 'Configure top-up packages and bonuses synced with the Mobile App',
         addPkgBtn: 'Add Package',
         thPkgName: 'Package Name',
+        pkgNamePlaceholder: 'E.g.: VIP Platinum Pack',
         thPkgAmount: 'Top-up Amount',
         thPkgBonus: 'Bonus Reward',
         livePreviewTitle: 'Mobile Card Preview',
+        mobileCardBadge: 'Mobile Card',
         popularTag: 'Most Popular',
         bonusWalletLabel: 'Bonus reward credit:',
         policiesHeading: 'Fees & Discount Policies',
@@ -1209,39 +1405,208 @@
         thAuditNote: 'Audit Note',
         drawerTitle: 'Settlement Maker-Checker Review',
         auditNoteLabel: 'Audit Log Note',
+        auditNotePlaceholder: 'Enter approval or rejection notes...',
         rejectBtn: 'Reject',
         approveBtn: 'Approve & Disburse',
+        merchantStatsHeading: 'Revenue & Withdrawal Analytics',
+        merchantStatsSub: 'Track revenue, commission fees, and submit bank withdrawal requests',
+        thVenue: 'Venue',
+        thTotalOriginalBill: 'Gross Bill Total',
+        thPlatformFee30: 'Platform Fee (30%)',
+        thNet70: 'Net Earnings (70%)',
+        thSettled: 'Disbursed',
+        thPendingWithdraw: 'Available to Withdraw',
+        withdrawModalTitle: 'Submit Withdrawal Request',
+        withdrawAvailableLabel: 'Available balance:',
+        withdrawNotice: 'Requests are reviewed by Admin and transferred within 1-2 business days.',
+        submitWithdrawBtn: 'Submit Request',
+        withdrawHeading: 'Partner Withdrawal Requests',
+        withdrawSub: 'Approve net disbursements after deducting platform commission',
+        refreshBtn: 'Refresh',
+        thRequestId: 'Request ID',
+        thDisburseAmount: 'Disbursement Amount',
+        thBankAcc: 'Bank / Account No.',
+        ownerCashiersHeading: 'Cashier Staff Management',
+        ownerCashiersSub: 'Add and manage cashier staff at your venue',
+        addCashierBtn: 'Add Cashier',
+        thBranch: 'Branch',
+        cashierQrHeading: 'Generate Collection QR Code',
+        cashierQrSub: 'Enter bill amount → generate QR → customer scans to pay with Member Wallet',
+        qrTableLabel: 'Table / Note (optional)',
+        qrTablePlaceholder: 'E.g.: Table 05, KTV Room 02...',
+        qrGrossLabel: 'Original Bill:',
+        qrDiscountLabel: 'Member Discount (10%):',
+        qrPayableLabel: 'Customer Payable:',
+        generateQrBtn: 'Generate Payment QR',
+        qrCreatedTitle: '✅ Payment request created',
+        qrCreatedHint: 'Customer opens App → Scans QR → Confirms payment',
+        cashierHistoryHeading: 'Shift Transaction History',
+        cashierHistorySub: 'Today’s cashier transactions at your counter',
+        thTxCode: 'Txn ID',
+        thMember: 'Member',
+        thOriginalBill: 'Gross Bill',
+        thDiscount: 'Discount',
+        thCollected: 'Net Collected',
         ledgerHeading: 'Immutable Financial Ledger',
         ledgerSub: 'Complete Debit/Credit wallet transaction log from database',
         cancelBtn: 'Cancel',
         saveBtn: 'Save Changes',
+        roleModalTitle: 'Account Role Assignment',
+        editRoleModalTitle: 'Update Role Assignment',
+        newUserNamePlaceholder: 'John Doe',
+        emailLabel: 'Email',
+        phoneLabel: 'Phone',
+        phoneFullLabel: 'Phone Number',
         selectRoleLabel: 'System Role',
+        roleOptMember: 'MEMBER — Customer / VIP Member',
+        roleOptCashier: 'CASHIER — Cashier Staff',
+        roleOptOwner: 'MERCHANT_OWNER — Merchant Owner',
+        roleOptAdmin: 'ADMIN — System Administrator',
         selectMerchantLabel: 'Assigned Merchant (Owner / Staff)',
         selectBranchLabel: 'Branch (Optional)',
+        addCashierModalTitle: 'Add Cashier Staff',
+        cashierNameLabel: 'Staff Full Name',
+        cashierNamePlaceholder: 'Jane Smith',
+        cashierPasswordHint: 'Staff can sign in to the Portal using this email with password: <strong>cashier123</strong>',
+        createAccountBtn: 'Create Account',
+        walletModalTitle: 'Adjust Wallet Balance',
+        walletCurrentLabel: 'Current balance:',
+        walletAmountLabel: 'Amount (VND)',
+        walletNoteLabel: 'Note (optional)',
+        walletNotePlaceholder: 'Demo top-up...',
+        withdrawActionBtn: 'Withdraw',
+        topupActionBtn: 'Top Up',
         footerLeft: '© 2026 Multi-Service Membership & QR Payment Platform',
         activeText: 'Active',
         pausedText: 'Paused',
         lockedText: 'Locked',
+        roleBadgeAdmin: '🔑 Admin',
+        roleBadgeOwner: '🏪 Owner',
+        roleBadgeCashier: '💳 Cashier',
+        roleTextAdmin: 'Admin',
+        roleTextOwner: 'Merchant Owner',
+        roleTextCashier: 'Cashier',
+        noAssignOpt: '-- Unassigned --',
+        allBranchesOpt: '-- All Branches --',
+        assignRoleBtn: 'Assign Role',
+        walletBtn: 'TopUp/Withdraw',
+        lockBtn: 'Lock',
+        unlockBtn: 'Unlock',
+        previewBtn: 'Preview',
+        pauseBtn: 'Pause',
+        activateBtn: 'Activate',
+        systemScopeText: 'System-wide',
+        priorityPrefix: 'Priority',
+        submitReviewBtn: 'Submit',
+        approveActionBtn: 'Approve',
+        makerCheckerBtn: 'Maker-Checker Review',
+        finalizedText: 'Finalized',
+        txUnit: 'txns',
+        emptySettlements: 'No settlement batches in DB yet.',
+        emptyOwnerCashiers: 'No cashier staff found yet.',
+        emptyCashierHistory: 'No transactions in this shift yet.',
+        emptyMerchantStats: 'No transactions yet.',
+        emptyTableData: 'No data available.',
+        emptyWithdraws: 'No withdrawal requests found.',
+        emptyLedger: 'No ledger entries in DB yet.',
+        shiftTodayTx: "Today's Transactions",
+        shiftTotalCollected: 'Shift Total Collected',
+        shiftTotalDiscount: 'Total Member Discounts',
+        txSuccessBadge: 'Completed',
+        withdrawBtnShort: 'Withdraw',
+        settledLabel: 'Settled:',
+        pendingWithdrawLabel: 'Pending:',
+        disbursedBadge: 'Disbursed',
+        paidBadge: '✓ Paid',
+        pendingApproveBadge: 'Pending',
+        approveDisburseBtn: 'Approve Payout',
+        completedBadge: '✓ Completed',
+        waitAdminApprove: 'Awaiting Admin',
+        processingText: 'Processing...',
+        statusLabels: { DRAFT: 'Draft', SUBMITTED: 'Submitted', APPROVED: 'Approved', REJECTED: 'Rejected', PAID: 'Paid', PENDING: 'Pending' },
+        ruleTypeLabels: { MEMBER_DISCOUNT: 'Member Discount', PLATFORM_COMMISSION: 'Platform Commission', PARTNER_FEE: 'Partner Fee' },
+        entryTypeLabels: { CREDIT: 'CREDIT', DEBIT: 'DEBIT' },
+        translatorReady: 'Web Translator: Ready',
+        translatorActive: 'Web Translator API: Auto-translating DB',
+        translatorDownloading: 'Web Translator: Downloading language pack...',
+        translatorFallback: 'Web Translator: DB Fallback',
         pendingCountFmt: (n) => `${n} batch(es) awaiting review`,
+        netAfterFeeFmt: (n) => `Net after fee · ${n} txn(s)`,
+        ownerCashierSubFmt: (name) => `Manage cashiers at ${name}`,
+        cashierQrAmountFmt: (table, payable) => `${table ? table + ' · ' : ''}Payable: ${payable}`,
+        welcomeToastFmt: (name, role) => `Welcome ${name}! Role: ${role}`,
+        otpSentFmt: (email) => `OTP sent to ${email}`,
+        langChangedFmt: (loc) => `Language: ${loc.toUpperCase()}`,
+        toastUserCreated: 'Account created and role assigned in DB!',
+        toastRoleUpdated: 'Role assignment updated successfully!',
+        toastUserStatusUpdated: 'Account status updated!',
+        toastPackageSaved: 'New top-up package saved to DB!',
+        toastPackageUpdated: 'Package status updated!',
+        toastRuleUpdated: 'Fee policy updated!',
+        toastSettlementCreated: 'New settlement batch created in DB!',
+        toastSettlementSubmitted: 'Status updated to SUBMITTED!',
+        toastSettlementApproved: 'Approved and updated in DB!',
+        toastSettlementRejected: 'Settlement batch rejected and saved.',
+        toastEnterBankAcc: 'Please enter bank name and account number',
+        toastMinWithdraw100k: 'Minimum withdrawal amount is 100,000 VND',
+        toastMinQr10k: 'Minimum amount is 10,000 VND',
+        toastMinAdjust10k: 'Minimum amount is 10,000 VND',
+        toastEnterCashierNameEmail: 'Please enter full name and email',
+        toastCashierCreatedFmt: (name) => `Cashier account created for ${name}! Password: cashier123`,
+        toastQrCreatedFmt: (code, amt) => `Generated QR ${code} — ${amt}`,
+        toastWithdrawSubmitted: 'Withdrawal request submitted successfully!',
+        toastWithdrawRefreshed: 'Withdrawal requests refreshed!',
+        toastWithdrawApproved: 'Disbursement approved! Funds will arrive in 1-2 business days.',
+        toastWalletAdjustedFmt: (isTopup, amt, bal) => `${isTopup ? 'Top-up' : 'Withdrawal'} ${amt} succeeded! New balance: ${bal}`,
+        makerDefaultNote: 'Maker submitted settlement batch for Checker approval.',
+        kpiPendingCountInit: '0 batch(es) awaiting review',
+        drawerBatchInfoInit: 'Batch: -',
       },
       zh: {
+        pageTitle: '系统管理与财务对账后台',
         loginHeading: '内部后台管理系统',
         loginSub: '多业态会员与扫码支付平台',
-        loginBadge: '仅限系统管理员访问 (Admin RBAC)',
-        securityNoticeTitle: '严格权限安全控制',
-        securityNoticeDesc: '管理后台不支持公开注册，所有管理员及员工权限需由系统管理员预先分配。',
-        loginEmailLabel: '管理员邮箱',
-        loginPassLabel: '登录密码或 Gmail 验证码',
+        loginBadge: '管理员 • 商户老板 • 收银员',
+        securityNoticeTitle: '内部权限安全控制',
+        securityNoticeDesc: '共用同一登录入口 — 登录后界面将根据账号角色自动切换。<br>演示密码: <strong>admin123</strong> / <strong>owner123</strong> / <strong>cashier123</strong>',
+        loginEmailLabel: '管理邮箱',
+        loginPassLabel: '登录密码或验证码',
         sendOtpBtn: '发送 Gmail 验证码',
-        loginBtn: '管理员登录',
+        loginBtn: '登录后台',
         portalTitle: '会员钱包与财务对账管理后台',
         portalSub: '餐饮 • KTV • 养生水疗 • 扫码支付',
         tabDashboard: '数据概览',
+        tabPlatformFund: '平台资金池',
         tabRoles: '权限管理',
         tabPackages: '充值套餐',
         tabPolicies: '费率与折扣',
         tabReconciliation: '对账与审批',
+        tabMerchantStats: '门店营收',
+        tabWithdraw: '商户提现',
+        tabOwnerCashiers: '收银员管理',
+        tabCashierQr: '生成收款码',
+        tabCashierHistory: '班次流水',
         tabLedger: '财务总账',
+        fundHeading: '平台资金池与净利润',
+        fundSub: '实际现金流、平台佣金与利润提现',
+        fundCashLabel: '现金资金池',
+        fundCashSub: '会员钱包累计充值总额',
+        fundPendingLabel: '应付商户款项',
+        fundPendingSub: '尚未结算的 70% 商户分成',
+        fundCommissionLabel: '平台佣金 (30%)',
+        fundCommissionSub: '来自消费支付交易抽成',
+        fundNetLabel: '可提取净利润',
+        fundNetSub: '佣金 - 赠送奖金 - 已提现',
+        fundLowTitle: '⚠️ 现金资金池低于应付商户款项！',
+        fundLowSub: '请先核查资金流水后再审批后续打款。',
+        profitWithdrawTitle: '提取平台利润',
+        profitAvailableLabel: '可提取净利润:',
+        bankNameLabel: '银行名称',
+        bankNamePlaceholder: '例如：Vietcombank、MB Bank',
+        bankAccLabel: '银行账号',
+        bankAccPlaceholder: '例如：1234567890',
+        withdrawAmountLabel: '提现金额 (VND)',
+        profitWithdrawBtn: '提交利润提现申请',
         kpiMembersLabel: '总账户数',
         kpiMembersSub: '与数据库实时同步',
         kpiTopupLabel: '累计充值金额',
@@ -1261,6 +1626,7 @@
         thDesc: '说明',
         rolesHeading: '账户与角色权限管理',
         rolesSub: '管理管理员、商户老板、收银员工与会员角色及所属门店',
+        userSearchPlaceholder: '搜索邮箱、姓名、手机号...',
         addUserBtn: '创建内部账户',
         thFullName: '姓名',
         thContact: '邮箱 / 手机号',
@@ -1272,9 +1638,11 @@
         packagesSub: '配置会员充值套餐与赠送金额，实时同步至移动端',
         addPkgBtn: '新增充值套餐',
         thPkgName: '套餐名称',
+        pkgNamePlaceholder: '例如：白金VIP套餐',
         thPkgAmount: '充值金额',
         thPkgBonus: '赠送金额',
         livePreviewTitle: '移动端卡片预览',
+        mobileCardBadge: '移动端卡片',
         popularTag: '最受欢迎',
         bonusWalletLabel: '赠送奖励金:',
         policiesHeading: '平台手续费与折扣政策',
@@ -1302,49 +1670,722 @@
         thAuditNote: '审批备注',
         drawerTitle: '对账批次审批 (Maker-Checker)',
         auditNoteLabel: '审计备注说明',
+        auditNotePlaceholder: '输入批准或驳回原因说明...',
         rejectBtn: '驳回 (Reject)',
         approveBtn: '批准结算 (Approve)',
+        merchantStatsHeading: '营收统计与提现管理',
+        merchantStatsSub: '查看门店营收、佣金扣费并发起银行提现申请',
+        thVenue: '所属门店',
+        thTotalOriginalBill: '账单原价总额',
+        thPlatformFee30: '平台佣金 (30%)',
+        thNet70: '实际净收益 (70%)',
+        thSettled: '已打款结算',
+        thPendingWithdraw: '待提现金额',
+        withdrawModalTitle: '提交提现申请',
+        withdrawAvailableLabel: '可提现金额:',
+        withdrawNotice: '申请将由管理员审核，并在 1-2 个工作日内完成打款。',
+        submitWithdrawBtn: '提交申请',
+        withdrawHeading: '合作商户提现申请',
+        withdrawSub: '审核并打款扣除平台佣金后的实际净收益',
+        refreshBtn: '刷新',
+        thRequestId: '申请单号',
+        thDisburseAmount: '打款金额',
+        thBankAcc: '银行 / 账号',
+        ownerCashiersHeading: '收银员工管理',
+        ownerCashiersSub: '添加并管理您门店下的收银员工',
+        addCashierBtn: '添加收银员',
+        thBranch: '门店分支',
+        cashierQrHeading: '生成收款二维码',
+        cashierQrSub: '输入账单金额 → 生成二维码 → 顾客使用会员钱包扫码支付',
+        qrTableLabel: '桌号 / 备注（可选）',
+        qrTablePlaceholder: '例如：5号桌、KTV 02包厢...',
+        qrGrossLabel: '账单原价:',
+        qrDiscountLabel: '会员折扣 (10%):',
+        qrPayableLabel: '顾客实付:',
+        generateQrBtn: '生成收款二维码',
+        qrCreatedTitle: '✅ 已生成收款请求',
+        qrCreatedHint: '顾客打开 App → 扫码 → 确认支付',
+        cashierHistoryHeading: '当班交易流水',
+        cashierHistorySub: '您当前收银台今日的交易记录列表',
+        thTxCode: '交易单号',
+        thMember: '会员',
+        thOriginalBill: '账单原价',
+        thDiscount: '优惠折扣',
+        thCollected: '实收金额',
         ledgerHeading: '不可篡改财务总账',
         ledgerSub: '完整记录数据库中的所有借贷资金流水',
         cancelBtn: '取消',
         saveBtn: '保存设置',
+        roleModalTitle: '账号角色分配',
+        editRoleModalTitle: '更新角色权限',
+        newUserNamePlaceholder: '李明',
+        emailLabel: '邮箱',
+        phoneLabel: '手机号',
+        phoneFullLabel: '手机号码',
         selectRoleLabel: '系统角色',
+        roleOptMember: 'MEMBER — 会员 / 顾客',
+        roleOptCashier: 'CASHIER — 收银员',
+        roleOptOwner: 'MERCHANT_OWNER — 门店老板',
+        roleOptAdmin: 'ADMIN — 系统管理员',
         selectMerchantLabel: '所属商户 (老板/员工)',
         selectBranchLabel: '所属门店 (可选)',
+        addCashierModalTitle: '添加收银员工',
+        cashierNameLabel: '员工姓名',
+        cashierNamePlaceholder: '张敏',
+        cashierPasswordHint: '员工可使用该邮箱登录后台，默认密码为: <strong>cashier123</strong>',
+        createAccountBtn: '创建账号',
+        walletModalTitle: '调整钱包余额',
+        walletCurrentLabel: '当前余额:',
+        walletAmountLabel: '金额 (VND)',
+        walletNoteLabel: '备注（可选）',
+        walletNotePlaceholder: '演示充值...',
+        withdrawActionBtn: '扣款提现',
+        topupActionBtn: '充值入账',
         footerLeft: '© 2026 Multi-Service Membership & QR Payment Platform',
         activeText: '启用中',
         pausedText: '已停用',
         lockedText: '已锁定',
+        roleBadgeAdmin: '🔑 管理员',
+        roleBadgeOwner: '🏪 门店老板',
+        roleBadgeCashier: '💳 收银员',
+        roleTextAdmin: '管理员',
+        roleTextOwner: '门店老板',
+        roleTextCashier: '收银员',
+        noAssignOpt: '-- 不分配 --',
+        allBranchesOpt: '-- 全部门店 --',
+        assignRoleBtn: '分配权限',
+        walletBtn: '充值/提现',
+        lockBtn: '锁定',
+        unlockBtn: '解锁',
+        previewBtn: '预览',
+        pauseBtn: '停用',
+        activateBtn: '启用',
+        systemScopeText: '全平台通用',
+        priorityPrefix: '优先级',
+        submitReviewBtn: '提交审核',
+        approveActionBtn: '批准',
+        makerCheckerBtn: 'Maker-Checker 审批',
+        finalizedText: '已结案',
+        txUnit: '笔',
+        emptySettlements: '数据库中暂无对账批次。',
+        emptyOwnerCashiers: '暂无收银员工。',
+        emptyCashierHistory: '本班次暂无交易记录。',
+        emptyMerchantStats: '暂无交易数据。',
+        emptyTableData: '暂无数据。',
+        emptyWithdraws: '暂无提现申请记录。',
+        emptyLedger: '数据库中暂无财务流水。',
+        shiftTodayTx: '今日交易笔数',
+        shiftTotalCollected: '当班实收总额',
+        shiftTotalDiscount: '会员累计优惠',
+        txSuccessBadge: '交易成功',
+        withdrawBtnShort: '申请提现',
+        settledLabel: '已入账:',
+        pendingWithdrawLabel: '待提现:',
+        disbursedBadge: '已打款',
+        paidBadge: '✓ 已打款',
+        pendingApproveBadge: '待审核',
+        approveDisburseBtn: '批准打款',
+        completedBadge: '✓ 已完成',
+        waitAdminApprove: '等待管理员审批',
+        processingText: '处理中...',
+        statusLabels: { DRAFT: '草稿', SUBMITTED: '待审批', APPROVED: '已批准', REJECTED: '已驳回', PAID: '已打款', PENDING: '待审核' },
+        ruleTypeLabels: { MEMBER_DISCOUNT: '会员折扣', PLATFORM_COMMISSION: '平台佣金', PARTNER_FEE: '合作费率' },
+        entryTypeLabels: { CREDIT: '入账 (CREDIT)', DEBIT: '扣款 (DEBIT)' },
+        translatorReady: 'Web Translator: 就绪',
+        translatorActive: 'Web Translator API: 自动翻译数据库',
+        translatorDownloading: 'Web Translator: 正在下载语言包...',
+        translatorFallback: 'Web Translator: 使用数据库译文',
         pendingCountFmt: (n) => `${n} 笔待审批批次`,
+        netAfterFeeFmt: (n) => `扣费后净收益 · ${n} 笔交易`,
+        ownerCashierSubFmt: (name) => `管理 ${name} 的收银员`,
+        cashierQrAmountFmt: (table, payable) => `${table ? table + ' · ' : ''}实付: ${payable}`,
+        welcomeToastFmt: (name, role) => `欢迎 ${name}！角色：${role}`,
+        otpSentFmt: (email) => `验证码已发送至 ${email}`,
+        langChangedFmt: (loc) => `语言：${loc.toUpperCase()}`,
+        toastUserCreated: '已在数据库中创建账号并分配权限！',
+        toastRoleUpdated: '权限分配更新成功！',
+        toastUserStatusUpdated: '账号状态更新成功！',
+        toastPackageSaved: '新充值套餐已保存至数据库！',
+        toastPackageUpdated: '套餐状态已更新！',
+        toastRuleUpdated: '费率政策已更新！',
+        toastSettlementCreated: '已在数据库中生成新对账批次！',
+        toastSettlementSubmitted: '状态已更新为 SUBMITTED！',
+        toastSettlementApproved: '已批准结算并更新数据库！',
+        toastSettlementRejected: '已驳回对账批次并保存记录。',
+        toastEnterBankAcc: '请输入银行名称和银行账号',
+        toastMinWithdraw100k: '最低提现金额为 100,000 VND',
+        toastMinQr10k: '最低金额为 10,000 VND',
+        toastMinAdjust10k: '最低金额为 10,000 VND',
+        toastEnterCashierNameEmail: '请输入员工姓名和邮箱',
+        toastCashierCreatedFmt: (name) => `已为 ${name} 创建收银员账号！密码：cashier123`,
+        toastQrCreatedFmt: (code, amt) => `已生成收款码 ${code} — ${amt}`,
+        toastWithdrawSubmitted: '提现申请提交成功！',
+        toastWithdrawRefreshed: '已刷新提现申请列表！',
+        toastWithdrawApproved: '已批准打款！资金将在 1-2 个工作日内到账。',
+        toastWalletAdjustedFmt: (isTopup, amt, bal) => `${isTopup ? '充值' : '扣款'} ${amt} 成功！最新余额：${bal}`,
+        makerDefaultNote: '制单人已提交对账单等待复核审批。',
+        kpiPendingCountInit: '0 笔待审批批次',
+        drawerBatchInfoInit: '批次: -',
       }
     };
 
+    // ==================== WEB TRANSLATOR API (Chrome / Mozilla) ====================
+    const WebTranslator = (() => {
+      const CACHE_KEY = 'admin_web_translator_cache_v2';
+      let cache = {};
+      try {
+        cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {};
+      } catch {
+        cache = {};
+      }
+
+      const EXACT_FALLBACK = {
+        'Nhà Hàng Hoàng Yến Cuisine': { en: 'Hoang Yen Cuisine Restaurant', zh: '黄燕特色美食餐厅' },
+        'Kingdom KTV Luxury': { en: 'Kingdom Luxury KTV Club', zh: '王国豪华KTV娱乐会所' },
+        'An Nam Traditional Spa & Massage': { en: 'An Nam Wellness Spa & Massage', zh: '安南传统养生水疗按摩' },
+        'Hoàng Yến - Chi nhánh Quận 1': { en: 'Hoang Yen - District 1 Branch', zh: '黄燕 - 第1郡分店' },
+        'Kingdom KTV - Chi nhánh Trung Tâm': { en: 'Kingdom KTV - Central Branch', zh: '王国KTV - 中心分店' },
+        'An Nam Spa - Chi nhánh Thảo Điền': { en: 'An Nam Spa - Thao Dien Branch', zh: '安南水疗 - 草田分店' },
+        'Chi nhánh Quận 1': { en: 'District 1 Branch', zh: '第1郡分店' },
+        'Chi nhánh Trung Tâm': { en: 'Central Branch', zh: '中心分店' },
+        'Chi nhánh Thảo Điền': { en: 'Thao Dien Branch', zh: '草田分店' },
+        '148 Hai Bà Trưng, P. Đa Kao, Quận 1, TP.HCM': { en: '148 Hai Ba Trung, Da Kao Ward, District 1, Ho Chi Minh City', zh: '胡志明市第1郡多考坊二征夫人路148号' },
+        '67 Phạm Viết Chánh, P. Nguyễn Cư Trinh, Quận 1, TP.HCM': { en: '67 Pham Viet Chanh, Nguyen Cu Trinh Ward, District 1, Ho Chi Minh City', zh: '胡志明市第1郡阮居贞坊范曰政路67号' },
+        '26 Thảo Điền, TP. Thủ Đức, TP.HCM': { en: '26 Thao Dien, Thu Duc City, Ho Chi Minh City', zh: '胡志明市守德市草田路26号' },
+        'Giao dịch ví hội viên': { en: 'Member wallet transaction', zh: '会员钱包交易' },
+        'Nạp tiền chào mừng - Demo': { en: 'Welcome Top-up Bonus - Demo', zh: '新会员欢迎充值 - 演示' },
+        'Admin nạp tiền demo': { en: 'Admin Demo Top-up', zh: '管理员演示充值' },
+        'Admin rút tiền demo': { en: 'Admin Demo Withdrawal', zh: '管理员演示扣款' },
+        'Thanh toán trực tiếp tại quầy': { en: 'Direct Counter Payment', zh: '柜台直接付款' },
+        'Đề nghị rút tiền': { en: 'Withdrawal request', zh: '提现申请' }
+      };
+
+      const translatorPromises = {};
+      const inFlightTexts = new Map();
+      let apiState = 'checking'; // 'active' | 'downloading' | 'fallback' | 'ready'
+
+      function persistCache() {
+        try {
+          const keys = Object.keys(cache);
+          if (keys.length > 500) {
+            const trimmed = {};
+            keys.slice(keys.length - 400).forEach(k => { trimmed[k] = cache[k]; });
+            cache = trimmed;
+          }
+          localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+        } catch { /* ignore quota errors */ }
+      }
+
+      function stripDiacritics(str) {
+        return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+      }
+
+      function trLocToken(loc, lang) {
+        const clean = String(loc || '').trim();
+        const lower = clean.toLowerCase();
+        if (lower === 'trung tâm') return lang === 'en' ? 'Central' : '中心';
+        if (lower === 'thảo điền') return lang === 'en' ? 'Thao Dien' : '草田';
+        const qNum = clean.match(/^Quận\s*(\d+)$/i);
+        if (qNum) return lang === 'en' ? `District ${qNum[1]}` : `第${qNum[1]}郡`;
+        const tpMatch = clean.match(/^(?:TP\.?|Thành phố)\s*(.+)$/i);
+        if (tpMatch) {
+          const c = tpMatch[1].trim().toLowerCase();
+          if (c === 'hcm' || c === 'hồ chí minh') return lang === 'en' ? 'Ho Chi Minh City' : '胡志明市';
+          if (c === 'thủ đức') return lang === 'en' ? 'Thu Duc City' : '守德市';
+          return lang === 'en' ? `${stripDiacritics(tpMatch[1].trim())} City` : `${tpMatch[1].trim()}市`;
+        }
+        return lang === 'en' ? stripDiacritics(clean) : clean;
+      }
+
+      function smartFallback(text, targetLang) {
+        if (!text || targetLang === 'vi') return text;
+        const clean = String(text).trim();
+        const lang = targetLang === 'zh' ? 'zh' : 'en';
+        if (EXACT_FALLBACK[clean]) return EXACT_FALLBACK[clean][lang];
+
+        const payAt = clean.match(/^Thanh toán tại\s+(.+?)(?:\s*\[Mã:\s*([^\]]+)\])?$/i);
+        if (payAt) {
+          const v = smartFallback(payAt[1].trim(), lang);
+          const code = payAt[2]?.trim();
+          return lang === 'zh'
+            ? (code ? `在 ${v} 付款 [编号: ${code}]` : `在 ${v} 付款`)
+            : (code ? `Payment at ${v} [Code: ${code}]` : `Payment at ${v}`);
+        }
+        const billM = clean.match(/^Thanh toán h[oó]a đơn\s*\[([^\]]+)\](?:\s*-\s*Mã GD:\s*(.+))?$/i);
+        if (billM) {
+          const v = smartFallback(billM[1].trim(), lang);
+          const code = billM[2]?.trim();
+          return lang === 'zh'
+            ? (code ? `账单支付 [${v}] - 交易编号: ${code}` : `账单支付 [${v}]`)
+            : (code ? `Bill payment [${v}] - Tx ID: ${code}` : `Bill payment [${v}]`);
+        }
+        const sepayCode = clean.match(/^Nạp tiền SePay VietQR\s*\[Mã:\s*([^\]]+)\]$/i);
+        if (sepayCode) return lang === 'zh' ? `SePay VietQR 充值 [编号: ${sepayCode[1].trim()}]` : `SePay VietQR Top-up [Code: ${sepayCode[1].trim()}]`;
+        const topupNote = clean.match(/^Nạp tiền ví:\s*(.+)$/i);
+        if (topupNote) return lang === 'zh' ? `钱包充值: ${topupNote[1].trim()}` : `Wallet top-up: ${topupNote[1].trim()}`;
+        const holdM = clean.match(/^Tạm giữ giải ngân\s*(.+)$/i);
+        if (holdM) return lang === 'zh' ? `结算暂扣 ${holdM[1]}` : `Settlement hold ${holdM[1]}`;
+        const payoutM = clean.match(/^Giải ngân\s*(.+)$/i);
+        if (payoutM) return lang === 'zh' ? `结算放款 ${payoutM[1]}` : `Settlement payout ${payoutM[1]}`;
+        const brFull = clean.match(/^(.+?)\s*-\s*Chi nhánh\s+(.+)$/i);
+        if (brFull) {
+          const b = smartFallback(brFull[1].trim(), lang);
+          const l = trLocToken(brFull[2].trim(), lang);
+          return lang === 'zh' ? `${b} - ${l}分店` : `${b} - ${l} Branch`;
+        }
+        const brShort = clean.match(/^Chi nhánh\s+(.+)$/i);
+        if (brShort) {
+          const l = trLocToken(brShort[1].trim(), lang);
+          return lang === 'zh' ? `${l}分店` : `${l} Branch`;
+        }
+        return text;
+      }
+
+      function detectApiSupport() {
+        if (typeof globalThis === 'undefined') return 'none';
+        if ('Translator' in globalThis && typeof globalThis.Translator?.create === 'function') return 'standard';
+        if ('translation' in globalThis && typeof globalThis.translation?.createTranslator === 'function') return 'legacy-translation';
+        if (globalThis.ai?.translator && typeof globalThis.ai.translator.create === 'function') return 'legacy-ai';
+        return 'none';
+      }
+
+      function updateStatusBadge() {
+        const badge = document.getElementById('web-translator-badge');
+        if (!badge) return;
+        const dict = I18N[currentLocale] || I18N.vi;
+        if (currentLocale === 'vi') {
+          badge.classList.add('hidden');
+          return;
+        }
+        badge.classList.remove('hidden');
+        if (apiState === 'active') {
+          badge.textContent = dict.translatorActive;
+        } else if (apiState === 'downloading') {
+          badge.textContent = dict.translatorDownloading;
+        } else if (apiState === 'fallback') {
+          badge.textContent = dict.translatorFallback;
+        } else {
+          badge.textContent = dict.translatorReady;
+        }
+      }
+
+      async function createPair(mode, src, dst) {
+        const opts = { sourceLanguage: src, targetLanguage: dst };
+        try {
+          if (mode === 'standard') {
+            if (typeof globalThis.Translator.availability === 'function') {
+              const avail = await globalThis.Translator.availability(opts);
+              if (avail === 'unavailable') return null;
+              if (avail === 'downloadable' || avail === 'downloading') {
+                apiState = 'downloading';
+                updateStatusBadge();
+              }
+            }
+            return await globalThis.Translator.create({
+              ...opts,
+              monitor(m) {
+                m.addEventListener('downloadprogress', () => {
+                  apiState = 'downloading';
+                  updateStatusBadge();
+                });
+              }
+            });
+          }
+          if (mode === 'legacy-translation') {
+            if (typeof globalThis.translation.canTranslate === 'function') {
+              const can = await globalThis.translation.canTranslate(opts);
+              if (can === 'no') return null;
+            }
+            return await globalThis.translation.createTranslator(opts);
+          }
+          if (mode === 'legacy-ai') {
+            if (typeof globalThis.ai.translator.capabilities === 'function') {
+              const caps = await globalThis.ai.translator.capabilities();
+              if (caps?.languagePairAvailable?.(src, dst) === 'no') return null;
+            }
+            return await globalThis.ai.translator.create(opts);
+          }
+        } catch {
+          return null;
+        }
+        return null;
+      }
+
+      async function getTranslatorInstance(targetLang) {
+        if (!targetLang || targetLang === 'vi') return null;
+        if (translatorPromises[targetLang]) return translatorPromises[targetLang];
+
+        const mode = detectApiSupport();
+        if (mode === 'none') {
+          apiState = 'fallback';
+          updateStatusBadge();
+          return null;
+        }
+
+        const promise = (async () => {
+          try {
+            const candidates = targetLang === 'zh' ? ['zh', 'zh-Hans', 'zh-CN'] : [targetLang];
+            for (const tag of candidates) {
+              const direct = await createPair(mode, 'vi', tag);
+              if (direct && typeof direct.translate === 'function') {
+                apiState = 'active';
+                updateStatusBadge();
+                return direct;
+              }
+            }
+            if (targetLang !== 'en') {
+              const viEn = await createPair(mode, 'vi', 'en');
+              if (viEn && typeof viEn.translate === 'function') {
+                for (const tag of candidates) {
+                  const enDst = await createPair(mode, 'en', tag);
+                  if (enDst && typeof enDst.translate === 'function') {
+                    apiState = 'active';
+                    updateStatusBadge();
+                    return {
+                      async translate(txt) {
+                        const mid = await viEn.translate(txt);
+                        return mid ? await enDst.translate(mid) : txt;
+                      }
+                    };
+                  }
+                }
+              }
+            }
+          } catch (err) {
+            console.warn('[WebTranslator] Init failed, falling back to DB translations:', err?.message || err);
+          }
+          delete translatorPromises[targetLang];
+          apiState = 'fallback';
+          updateStatusBadge();
+          return null;
+        })();
+
+        translatorPromises[targetLang] = promise;
+        return promise;
+      }
+
+      function parseDbTranslations(raw) {
+        if (!raw) return null;
+        if (typeof raw === 'object') return raw;
+        if (typeof raw === 'string') {
+          try { return JSON.parse(raw); } catch { return null; }
+        }
+        return null;
+      }
+
+      function getDbFallback(text, targetLang, dbTranslations) {
+        const parsed = parseDbTranslations(dbTranslations);
+        if (parsed && parsed[targetLang] && parsed[targetLang].trim() && parsed[targetLang].trim() !== text.trim()) {
+          return parsed[targetLang].trim();
+        }
+        const smart = smartFallback(text, targetLang);
+        if (smart && smart !== text.trim()) return smart;
+        return text;
+      }
+
+      function getImmediate(text, targetLang, dbTranslations) {
+        if (!text || typeof text !== 'string') return text || '';
+        const clean = text.trim();
+        if (!clean || targetLang === 'vi') return text;
+        const cacheKey = `${targetLang}:${clean}`;
+        if (cache[cacheKey]) return cache[cacheKey];
+        return getDbFallback(clean, targetLang, dbTranslations);
+      }
+
+      async function translateText(text, targetLang, dbTranslations) {
+        if (!text || typeof text !== 'string') return text || '';
+        const clean = text.trim();
+        if (!clean || targetLang === 'vi') return text;
+
+        const cacheKey = `${targetLang}:${clean}`;
+        if (cache[cacheKey]) return cache[cacheKey];
+
+        if (inFlightTexts.has(cacheKey)) {
+          return inFlightTexts.get(cacheKey);
+        }
+
+        const task = (async () => {
+          const translator = await getTranslatorInstance(targetLang);
+          if (translator && typeof translator.translate === 'function') {
+            try {
+              const translated = (await translator.translate(clean))?.trim();
+              if (translated && translated !== clean) {
+                cache[cacheKey] = translated;
+                persistCache();
+                return translated;
+              }
+            } catch (err) {
+              console.warn('[WebTranslator] translate() error:', err?.message || err);
+            }
+          }
+          const fallback = getDbFallback(clean, targetLang, dbTranslations);
+          if (fallback !== clean) {
+            cache[cacheKey] = fallback;
+            persistCache();
+          }
+          return fallback;
+        })().finally(() => {
+          inFlightTexts.delete(cacheKey);
+        });
+
+        inFlightTexts.set(cacheKey, task);
+        return task;
+      }
+
+      async function flushDom(root = document) {
+        updateStatusBadge();
+        const targetLang = currentLocale;
+        const nodes = root.querySelectorAll('[data-db-text]');
+        if (!nodes.length) return;
+
+        if (targetLang === 'vi') {
+          nodes.forEach(el => {
+            el.textContent = el.getAttribute('data-db-text') || '';
+          });
+          return;
+        }
+
+        const jobs = new Map();
+        nodes.forEach(el => {
+          const src = el.getAttribute('data-db-text') || '';
+          const trRaw = el.getAttribute('data-db-tr') || '';
+          if (!src.trim()) return;
+          const immediate = getImmediate(src, targetLang, trRaw);
+          if (immediate) el.textContent = immediate;
+          const key = `${targetLang}:${src}`;
+          if (!jobs.has(key)) {
+            jobs.set(key, { src, trRaw, elements: [] });
+          }
+          jobs.get(key).elements.push(el);
+        });
+
+        await Promise.all(
+          Array.from(jobs.values()).map(async ({ src, trRaw, elements }) => {
+            const result = await translateText(src, targetLang, trRaw);
+            if (currentLocale !== targetLang) return;
+            elements.forEach(el => {
+              if (el.getAttribute('data-db-text') === src) {
+                el.textContent = result;
+              }
+            });
+          })
+        );
+      }
+
+      function warmUp(targetLang) {
+        if (targetLang === 'vi') {
+          updateStatusBadge();
+          return;
+        }
+        getTranslatorInstance(targetLang);
+      }
+
+      return {
+        getImmediate,
+        translateText,
+        flushDom,
+        warmUp,
+        updateStatusBadge,
+        parseDbTranslations,
+      };
+    })();
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function dbSpan(text, dbTranslations = null, className = '') {
+      const raw = String(text ?? '');
+      if (!raw) return '-';
+      const parsed = WebTranslator.parseDbTranslations(dbTranslations);
+      const trAttr = parsed ? ` data-db-tr="${escapeHtml(JSON.stringify(parsed))}"` : '';
+      const immediate = WebTranslator.getImmediate(raw, currentLocale, parsed);
+      const clsAttr = className ? ` class="${escapeHtml(className)}"` : '';
+      return `<span data-db-text="${escapeHtml(raw)}"${trAttr}${clsAttr}>${escapeHtml(immediate)}</span>`;
+    }
+
+    function getDateLocale() {
+      if (currentLocale === 'zh') return 'zh-CN';
+      if (currentLocale === 'en') return 'en-US';
+      return 'vi-VN';
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString(getDateLocale());
+    }
+
+    function fmtVND(n) {
+      return `${fmtNum(n)} ${currentLocale === 'vi' ? 'đ' : 'VND'}`;
+    }
+
+    function tDict() {
+      return I18N[currentLocale] || I18N.vi;
+    }
+
+    function applyRoleUI() {
+      const allTabs = ['dashboard', 'platform-fund', 'roles', 'packages', 'policies', 'reconciliation', 'merchant-stats', 'withdraw', 'ledger', 'owner-cashiers', 'cashier-qr', 'cashier-history'];
+      const allowedTabs = ROLE_TABS[currentRole] || ROLE_TABS.ADMIN;
+      const dict = tDict();
+
+      allTabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) btn.style.display = allowedTabs.includes(t) ? '' : 'none';
+      });
+
+      const badge = document.getElementById('portal-role-badge');
+      if (badge) {
+        const labels = {
+          ADMIN: dict.roleBadgeAdmin,
+          MERCHANT_OWNER: dict.roleBadgeOwner,
+          CASHIER: dict.roleBadgeCashier,
+        };
+        const colors = {
+          ADMIN: 'bg-purple-100 text-purple-800',
+          MERCHANT_OWNER: 'bg-amber-100 text-amber-800',
+          CASHIER: 'bg-blue-100 text-blue-800',
+        };
+        badge.textContent = labels[currentRole] || currentRole;
+        badge.className = `px-2 py-0.5 rounded-pill text-[11px] font-bold ${colors[currentRole] || 'bg-gray-100 text-gray-800'}`;
+      }
+
+      const merchantBadge = document.getElementById('portal-merchant-badge');
+      if (merchantBadge) {
+        if (currentMerchantName && currentRole !== 'ADMIN') {
+          merchantBadge.setAttribute('data-db-text', currentMerchantName);
+          if (currentMerchantTranslations) {
+            merchantBadge.setAttribute('data-db-tr', JSON.stringify(currentMerchantTranslations));
+          } else {
+            merchantBadge.removeAttribute('data-db-tr');
+          }
+          merchantBadge.textContent = WebTranslator.getImmediate(currentMerchantName, currentLocale, currentMerchantTranslations);
+          merchantBadge.style.display = '';
+        } else {
+          merchantBadge.style.display = 'none';
+        }
+      }
+
+      const defaultTab = allowedTabs[0];
+      if (defaultTab) switchTab(defaultTab);
+    }
+
     function applyTranslations() {
-      const dict = I18N[currentLocale] || I18N.vi;
+      const dict = tDict();
       document.documentElement.lang = currentLocale;
+      document.title = dict.pageTitle;
+
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (dict[key] && typeof dict[key] === 'string') {
           el.textContent = dict[key];
         }
       });
+
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const key = el.getAttribute('data-i18n-html');
+        if (dict[key] && typeof dict[key] === 'string') {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key] && typeof dict[key] === 'string') {
+          el.setAttribute('placeholder', dict[key]);
+        }
+      });
+
       ['vi', 'en', 'zh'].forEach(l => {
         const btn = document.getElementById(`lang-${l}`);
-        if (!btn) return;
-        btn.className = l === currentLocale
-          ? 'px-2.5 py-1 rounded-pill bg-white shadow-xs text-text-primary font-bold'
-          : 'px-2.5 py-1 rounded-pill text-text-secondary hover:text-text-primary';
+        if (btn) {
+          btn.className = l === currentLocale
+            ? 'px-2.5 py-1 rounded-pill bg-white shadow-xs text-text-primary font-bold'
+            : 'px-2.5 py-1 rounded-pill text-text-secondary hover:text-text-primary';
+        }
+        document.querySelectorAll(`[data-lang-btn="${l}"]`).forEach(b => {
+          b.className = l === currentLocale
+            ? 'px-2 py-0.5 rounded-pill bg-white text-text-primary font-bold'
+            : 'px-2 py-0.5 rounded-pill text-white/80 hover:text-white';
+        });
       });
+
+      if (!cachedPlatformFund) {
+        ['fund-cash', 'fund-pending', 'fund-commission', 'fund-net', 'profit-available'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = fmtVND(0);
+        });
+      }
+      if (!cachedMetrics) {
+        ['kpi-topup', 'kpi-gmv', 'kpi-pending'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = fmtVND(0);
+        });
+      }
+      if (!cachedPackages.length) {
+        const pAmt = document.getElementById('preview-pkg-amount');
+        const pBon = document.getElementById('preview-pkg-bonus');
+        if (pAmt) pAmt.textContent = fmtVND(2000000);
+        if (pBon) pBon.textContent = '+' + fmtVND(150000);
+      }
+
+      WebTranslator.updateStatusBadge();
+      WebTranslator.flushDom();
+      runCalculator();
+      updateQRPreview();
+    }
+
+    function reRenderCachedViews() {
+      if (cachedMetrics) renderMetrics(cachedMetrics);
+      if (cachedPlatformFund) renderPlatformFund(cachedPlatformFund);
+      if (cachedMerchants.length) populateMerchantDropdowns();
+      if (cachedPackages.length) renderPackages(cachedPackages);
+      if (cachedRules.length) renderRules(cachedRules);
+      if (cachedSettlements.length) renderSettlements(cachedSettlements);
+      if (cachedLedger.length) renderLedger(cachedLedger);
+      if (cachedUsers.length) renderUsers(cachedUsers);
+      if (cachedMerchantStats.length) renderMerchantStats(cachedMerchantStats);
+      if (cachedWithdraws.length) renderWithdrawRequests(cachedWithdraws);
+      if (cachedOwnerCashiers.length) renderOwnerCashiers(cachedOwnerCashiers);
+      if (cachedCashierLedger.length) renderCashierHistory(cachedCashierLedger);
+      if (lastCashierQr) {
+        const dict = tDict();
+        document.getElementById('cashier-qr-amount').textContent = dict.cashierQrAmountFmt(lastCashierQr.table, fmtVND(lastCashierQr.payable));
+      }
+      const sub = document.getElementById('owner-cashier-sub');
+      if (sub && currentMerchantName) {
+        const trName = WebTranslator.getImmediate(currentMerchantName, currentLocale, currentMerchantTranslations);
+        sub.textContent = tDict().ownerCashierSubFmt(trName);
+      }
+      if (activeSettlementId) {
+        const openBatch = cachedSettlements.find(s => s.id === activeSettlementId);
+        if (openBatch) {
+          const mName = WebTranslator.getImmediate(openBatch.merchant_name || '', currentLocale, openBatch.merchant_translations);
+          document.getElementById('drawer-batch-info').textContent = `${openBatch.batch_code} · ${mName}`;
+          document.getElementById('drawer-tx-count').textContent = `${openBatch.total_transactions || 0} ${tDict().txUnit}`;
+          document.getElementById('drawer-gross').textContent = fmtVND(openBatch.total_gross);
+          document.getElementById('drawer-net').textContent = fmtVND(openBatch.total_net);
+        }
+      }
+      WebTranslator.flushDom();
     }
 
     function setLocale(loc) {
+      if (!['vi', 'en', 'zh'].includes(loc)) return;
       currentLocale = loc;
       localStorage.setItem('admin_locale', loc);
+      // Warm up Web Translator API inside user click gesture
+      WebTranslator.warmUp(loc);
       applyTranslations();
+      applyRoleUI();
+      reRenderCachedViews();
       if (currentAdminToken) {
-        loadAdminDashboardData();
+        loadPortalData();
       }
-      showToast(`Language: ${loc.toUpperCase()}`);
+      showToast(tDict().langChangedFmt(loc));
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -1370,6 +2411,17 @@
       icon.textContent = type === 'success' ? 'check_circle' : 'error';
       toast.classList.remove('translate-y-20', 'opacity-0');
       setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3500);
+    }
+
+    async function showTranslatedError(err, errBox = null) {
+      const raw = err?.message || String(err || 'Error');
+      const translated = await WebTranslator.translateText(raw, currentLocale);
+      if (errBox) {
+        errBox.textContent = translated;
+        errBox.classList.remove('hidden');
+      } else {
+        showToast(translated, 'error');
+      }
     }
 
     async function apiFetch(path, options = {}) {
@@ -1401,7 +2453,14 @@
         document.getElementById('admin-user-name').textContent = data.data.user.full_name || role;
         document.getElementById('admin-user-email').textContent = data.data.user.email || '';
         currentRole = role;
+        currentMerchantName = data.data.user.merchant_name || currentMerchantName;
+        if (data.data.user.merchant_translations) {
+          currentMerchantTranslations = WebTranslator.parseDbTranslations(data.data.user.merchant_translations);
+          localStorage.setItem('portal_merchant_translations', JSON.stringify(currentMerchantTranslations || {}));
+        }
         applyRoleUI();
+        WebTranslator.warmUp(currentLocale);
+        WebTranslator.flushDom();
         loadPortalData();
       } catch {
         logoutAdmin();
@@ -1416,10 +2475,10 @@
           method: 'POST',
           body: JSON.stringify({ email, purpose: 'LOGIN' })
         });
-        showToast('OTP sent to ' + email);
+        showToast(tDict().otpSentFmt(email));
         if (json.devOtp) document.getElementById('login-pass').value = json.devOtp;
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     });
 
@@ -1438,20 +2497,32 @@
         currentRole = json.data.activeRole || 'ADMIN';
         currentMerchantId = json.data.merchantId || null;
         currentMerchantName = json.data.merchantName || null;
+        currentMerchantTranslations = WebTranslator.parseDbTranslations(json.data.merchantTranslations || json.data.user?.merchant_translations);
         localStorage.setItem('admin_token', currentAdminToken);
         localStorage.setItem('portal_role', currentRole);
         localStorage.setItem('portal_merchant_id', currentMerchantId || '');
         localStorage.setItem('portal_merchant_name', currentMerchantName || '');
+        if (currentMerchantTranslations) {
+          localStorage.setItem('portal_merchant_translations', JSON.stringify(currentMerchantTranslations));
+        } else {
+          localStorage.removeItem('portal_merchant_translations');
+        }
         document.getElementById('login-screen').classList.add('hidden');
         document.getElementById('admin-user-name').textContent = json.data.user.full_name || currentRole;
         document.getElementById('admin-user-email').textContent = json.data.user.email || '';
         applyRoleUI();
+        WebTranslator.warmUp(currentLocale);
+        WebTranslator.flushDom();
         loadPortalData();
-        const roleLabels = { ADMIN: 'Admin', MERCHANT_OWNER: 'Chủ cơ sở', CASHIER: 'Thu ngân' };
-        showToast(`Chào mừng ${json.data.user.full_name || ''}! Vai trò: ${roleLabels[currentRole] || currentRole}`);
+        const dict = tDict();
+        const roleLabels = {
+          ADMIN: dict.roleTextAdmin,
+          MERCHANT_OWNER: dict.roleTextOwner,
+          CASHIER: dict.roleTextCashier,
+        };
+        showToast(dict.welcomeToastFmt(json.data.user.full_name || '', roleLabels[currentRole] || currentRole));
       } catch (err) {
-        errBox.textContent = err.message;
-        errBox.classList.remove('hidden');
+        showTranslatedError(err, errBox);
       }
     });
 
@@ -1460,10 +2531,12 @@
       currentRole = 'ADMIN';
       currentMerchantId = null;
       currentMerchantName = null;
+      currentMerchantTranslations = null;
       localStorage.removeItem('admin_token');
       localStorage.removeItem('portal_role');
       localStorage.removeItem('portal_merchant_id');
       localStorage.removeItem('portal_merchant_name');
+      localStorage.removeItem('portal_merchant_translations');
       document.getElementById('login-screen').classList.remove('hidden');
     }
 
@@ -1484,22 +2557,32 @@
           apiFetch('/admin/merchant-stats'),
           apiFetch('/admin/withdraw-requests'),
         ]);
-        // Lọc chỉ cơ sở của owner
         const myStats = currentMerchantId
           ? (statsRes.data || []).filter(s => s.merchant_id === currentMerchantId)
           : (statsRes.data || []);
+        if (myStats[0]?.merchant_translations) {
+          currentMerchantTranslations = WebTranslator.parseDbTranslations(myStats[0].merchant_translations);
+          localStorage.setItem('portal_merchant_translations', JSON.stringify(currentMerchantTranslations || {}));
+          const merchantBadge = document.getElementById('portal-merchant-badge');
+          if (merchantBadge && currentMerchantName) {
+            merchantBadge.setAttribute('data-db-tr', JSON.stringify(currentMerchantTranslations));
+            merchantBadge.textContent = WebTranslator.getImmediate(currentMerchantName, currentLocale, currentMerchantTranslations);
+          }
+        }
         renderMerchantStats(myStats);
         const myWithdraws = currentMerchantId
           ? (withdrawRes.data || []).filter(w => w.merchant_id === currentMerchantId)
           : (withdrawRes.data || []);
         renderWithdrawRequests(myWithdraws);
-        // Load cashiers của merchant này
         await loadOwnerCashiers();
-        // Update sub heading
         const sub = document.getElementById('owner-cashier-sub');
-        if (sub && currentMerchantName) sub.textContent = `Quản lý thu ngân tại ${currentMerchantName}`;
+        if (sub && currentMerchantName) {
+          const translatedName = await WebTranslator.translateText(currentMerchantName, currentLocale, currentMerchantTranslations);
+          sub.textContent = tDict().ownerCashierSubFmt(translatedName);
+        }
+        await WebTranslator.flushDom();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     }
 
@@ -1509,19 +2592,28 @@
         const cashiers = (res.data || []).filter(u =>
           u.roles?.some(r => r.role === 'CASHIER' && (!currentMerchantId || r.merchant_id === currentMerchantId))
         );
-        const tbody = document.getElementById('owner-cashiers-tbody');
-        tbody.innerHTML = cashiers.length ? cashiers.map(u => {
-          const r = u.roles?.find(r => r.role === 'CASHIER') || {};
-          return `<tr class="hover:bg-surface-muted/50">
-            <td class="py-3 px-4 font-bold">${u.full_name || '-'}</td>
-            <td class="py-3 px-4"><div>${u.email}</div><div class="text-text-secondary">${u.phone || '-'}</div></td>
-            <td class="py-3 px-4 text-text-secondary">${r.branch_name || r.merchant_name || '-'}</td>
-            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-pill text-[10px] font-bold bg-success-container text-success">${u.status === 'ACTIVE' ? 'Hoạt động' : 'Khoá'}</span></td>
-          </tr>`;
-        }).join('') : `<tr><td colspan="4" class="py-8 text-center text-text-secondary">Chưa có nhân viên thu ngân nào.</td></tr>`;
+        renderOwnerCashiers(cashiers);
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
+    }
+
+    function renderOwnerCashiers(cashiers) {
+      cachedOwnerCashiers = cashiers || [];
+      const dict = tDict();
+      const tbody = document.getElementById('owner-cashiers-tbody');
+      tbody.innerHTML = cashiers.length ? cashiers.map(u => {
+        const r = u.roles?.find(r => r.role === 'CASHIER') || {};
+        const branchLabel = r.branch_name || r.merchant_name || '-';
+        const branchTr = branchLabel === r.branch_name ? r.branch_translations : r.merchant_translations;
+        return `<tr class="hover:bg-surface-muted/50">
+          <td class="py-3 px-4 font-bold">${escapeHtml(u.full_name || '-')}</td>
+          <td class="py-3 px-4"><div>${escapeHtml(u.email)}</div><div class="text-text-secondary">${escapeHtml(u.phone || '-')}</div></td>
+          <td class="py-3 px-4 text-text-secondary">${branchLabel !== '-' ? dbSpan(branchLabel, branchTr) : '-'}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-pill text-[10px] font-bold bg-success-container text-success">${u.status === 'ACTIVE' ? dict.activeText : dict.lockedText}</span></td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="4" class="py-8 text-center text-text-secondary">${escapeHtml(dict.emptyOwnerCashiers)}</td></tr>`;
+      WebTranslator.flushDom(tbody);
     }
 
     async function loadCashierDashboard() {
@@ -1532,39 +2624,43 @@
     async function loadCashierHistory() {
       try {
         const res = await apiFetch('/admin/ledger');
-        const items = (res.data || []).slice(0, 20);
-        // Summary
-        const totalTx = items.length;
-        const totalAmount = items.filter(i => i.entry_type === 'DEBIT').reduce((s, i) => s + Number(i.amount), 0);
-        const summary = document.getElementById('cashier-shift-summary');
-        summary.innerHTML = `
-          <div class="bg-surface p-4 rounded-2xl border border-border shadow-xs text-center">
-            <div class="text-2xl font-extrabold text-primary tabular-nums">${totalTx}</div>
-            <div class="text-xs text-text-secondary mt-1">Giao dịch hôm nay</div>
-          </div>
-          <div class="bg-surface p-4 rounded-2xl border border-border shadow-xs text-center">
-            <div class="text-2xl font-extrabold text-success tabular-nums">${totalAmount.toLocaleString('vi-VN')} đ</div>
-            <div class="text-xs text-text-secondary mt-1">Tổng thu trong ca</div>
-          </div>
-          <div class="bg-surface p-4 rounded-2xl border border-border shadow-xs text-center">
-            <div class="text-2xl font-extrabold text-tertiary tabular-nums">${Math.round(totalAmount * 0.1).toLocaleString('vi-VN')} đ</div>
-            <div class="text-xs text-text-secondary mt-1">Tổng chiết khấu hội viên</div>
-          </div>`;
-        // Table
-        const tbody = document.getElementById('cashier-history-tbody');
-        tbody.innerHTML = items.length ? items.map(l => `
-          <tr class="hover:bg-surface-muted/50">
-            <td class="py-3 px-4 tabular-nums text-text-secondary">${new Date(l.created_at).toLocaleTimeString('vi-VN')}</td>
-            <td class="py-3 px-4 font-mono font-bold">${l.reference_id || l.reference_type || '-'}</td>
-            <td class="py-3 px-4">${l.user_name || '-'}</td>
-            <td class="py-3 px-4 tabular-nums">${Number(l.amount * 1.1 || 0).toLocaleString('vi-VN')} đ</td>
-            <td class="py-3 px-4 tabular-nums text-warning">-${Math.round(Number(l.amount) * 0.1).toLocaleString('vi-VN')} đ</td>
-            <td class="py-3 px-4 tabular-nums font-bold text-primary">${Number(l.amount || 0).toLocaleString('vi-VN')} đ</td>
-            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-pill text-[10px] font-bold bg-success-container text-success">Thành công</span></td>
-          </tr>`).join('') : `<tr><td colspan="7" class="py-8 text-center text-text-secondary">Chưa có giao dịch nào trong ca.</td></tr>`;
+        renderCashierHistory((res.data || []).slice(0, 20));
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
+    }
+
+    function renderCashierHistory(items) {
+      cachedCashierLedger = items || [];
+      const dict = tDict();
+      const totalTx = items.length;
+      const totalAmount = items.filter(i => i.entry_type === 'DEBIT').reduce((s, i) => s + Number(i.amount), 0);
+      const summary = document.getElementById('cashier-shift-summary');
+      summary.innerHTML = `
+        <div class="bg-surface p-4 rounded-2xl border border-border shadow-xs text-center">
+          <div class="text-2xl font-extrabold text-primary tabular-nums">${totalTx}</div>
+          <div class="text-xs text-text-secondary mt-1">${escapeHtml(dict.shiftTodayTx)}</div>
+        </div>
+        <div class="bg-surface p-4 rounded-2xl border border-border shadow-xs text-center">
+          <div class="text-2xl font-extrabold text-success tabular-nums">${fmtVND(totalAmount)}</div>
+          <div class="text-xs text-text-secondary mt-1">${escapeHtml(dict.shiftTotalCollected)}</div>
+        </div>
+        <div class="bg-surface p-4 rounded-2xl border border-border shadow-xs text-center">
+          <div class="text-2xl font-extrabold text-tertiary tabular-nums">${fmtVND(Math.round(totalAmount * 0.1))}</div>
+          <div class="text-xs text-text-secondary mt-1">${escapeHtml(dict.shiftTotalDiscount)}</div>
+        </div>`;
+
+      const tbody = document.getElementById('cashier-history-tbody');
+      tbody.innerHTML = items.length ? items.map(l => `
+        <tr class="hover:bg-surface-muted/50">
+          <td class="py-3 px-4 tabular-nums text-text-secondary">${new Date(l.created_at).toLocaleTimeString(getDateLocale())}</td>
+          <td class="py-3 px-4 font-mono font-bold">${escapeHtml(l.reference_id || l.reference_type || '-')}</td>
+          <td class="py-3 px-4">${escapeHtml(l.user_name || '-')}</td>
+          <td class="py-3 px-4 tabular-nums">${fmtVND(Number(l.amount * 1.1 || 0))}</td>
+          <td class="py-3 px-4 tabular-nums text-warning">-${fmtVND(Math.round(Number(l.amount) * 0.1))}</td>
+          <td class="py-3 px-4 tabular-nums font-bold text-primary">${fmtVND(Number(l.amount || 0))}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-pill text-[10px] font-bold bg-success-container text-success">${escapeHtml(dict.txSuccessBadge)}</span></td>
+        </tr>`).join('') : `<tr><td colspan="7" class="py-8 text-center text-text-secondary">${escapeHtml(dict.emptyCashierHistory)}</td></tr>`;
     }
 
     // ==================== CASHIER QR ====================
@@ -1572,24 +2668,29 @@
       const gross = Number(document.getElementById('qr-bill-amount')?.value || 0);
       const discount = Math.round(gross * 0.1);
       const payable = gross - discount;
-      document.getElementById('qr-gross').textContent = gross.toLocaleString('vi-VN') + ' đ';
-      document.getElementById('qr-discount').textContent = '-' + discount.toLocaleString('vi-VN') + ' đ';
-      document.getElementById('qr-payable').textContent = payable.toLocaleString('vi-VN') + ' đ';
+      const gEl = document.getElementById('qr-gross');
+      const dEl = document.getElementById('qr-discount');
+      const pEl = document.getElementById('qr-payable');
+      if (gEl) gEl.textContent = fmtVND(gross);
+      if (dEl) dEl.textContent = '-' + fmtVND(discount);
+      if (pEl) pEl.textContent = fmtVND(payable);
     }
 
     async function generateCashierQR() {
+      const dict = tDict();
       const amount = Number(document.getElementById('qr-bill-amount').value);
       const table = document.getElementById('qr-table-name').value.trim();
       if (!amount || amount < 10000) {
-        showToast('Số tiền tối thiểu 10,000 đ', 'error');
+        showToast(dict.toastMinQr10k, 'error');
         return;
       }
       const code = `QR-${Date.now().toString(36).toUpperCase()}`;
       const payable = Math.round(amount * 0.9);
+      lastCashierQr = { code, table, payable };
       document.getElementById('cashier-qr-code').textContent = code;
-      document.getElementById('cashier-qr-amount').textContent = `${table ? table + ' · ' : ''}Thực thu: ${payable.toLocaleString('vi-VN')} đ`;
+      document.getElementById('cashier-qr-amount').textContent = dict.cashierQrAmountFmt(table, fmtVND(payable));
       document.getElementById('cashier-qr-result').classList.remove('hidden');
-      showToast(`Đã tạo QR ${code} — ${payable.toLocaleString('vi-VN')} đ`);
+      showToast(dict.toastQrCreatedFmt(code, fmtVND(payable)));
     }
 
     // ==================== OWNER CASHIER MANAGEMENT ====================
@@ -1601,15 +2702,15 @@
     }
 
     async function createCashierStaff() {
+      const dict = tDict();
       const name = document.getElementById('cashier-name').value.trim();
       const email = document.getElementById('cashier-email').value.trim();
       const phone = document.getElementById('cashier-phone').value.trim();
       if (!name || !email) {
-        showToast('Vui lòng nhập họ tên và email', 'error');
+        showToast(dict.toastEnterCashierNameEmail, 'error');
         return;
       }
       try {
-        // Dùng admin API tạo cashier, gán vào merchant của owner
         const merchantSel = cachedMerchants.find(m => m.id === currentMerchantId);
         const branchId = merchantSel?.branches?.[0]?.id || null;
         await apiFetch('/admin/users', {
@@ -1617,10 +2718,10 @@
           body: JSON.stringify({ full_name: name, email, phone, role: 'CASHIER', merchant_id: currentMerchantId, branch_id: branchId })
         });
         closeCashierModal();
-        showToast(`Đã tạo tài khoản thu ngân cho ${name}! Mật khẩu: cashier123`);
+        showToast(dict.toastCashierCreatedFmt(name));
         await loadOwnerCashiers();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     }
 
@@ -1629,6 +2730,7 @@
       tabs.forEach(t => {
         const pane = document.getElementById(`pane-${t}`);
         const btn = document.getElementById(`tab-${t}`);
+        if (!pane || !btn) return;
         if (t === tabName) {
           pane.classList.remove('hidden');
           btn.className = 'tab-btn px-4 py-3 border-b-2 border-primary text-primary flex items-center gap-1.5 font-bold whitespace-nowrap';
@@ -1645,11 +2747,11 @@
       const payable = gross - discount;
       const platformFee = Math.round(payable * 0.05);
       const merchantNet = payable - platformFee;
-      document.getElementById('calc-gross').textContent = gross.toLocaleString('vi-VN') + ' đ';
-      document.getElementById('calc-discount').textContent = '-' + discount.toLocaleString('vi-VN') + ' đ';
-      document.getElementById('calc-payable').textContent = payable.toLocaleString('vi-VN') + ' đ';
-      document.getElementById('calc-platform-fee').textContent = platformFee.toLocaleString('vi-VN') + ' đ';
-      document.getElementById('calc-merchant-net').textContent = merchantNet.toLocaleString('vi-VN') + ' đ';
+      document.getElementById('calc-gross').textContent = fmtVND(gross);
+      document.getElementById('calc-discount').textContent = '-' + fmtVND(discount);
+      document.getElementById('calc-payable').textContent = fmtVND(payable);
+      document.getElementById('calc-platform-fee').textContent = fmtVND(platformFee);
+      document.getElementById('calc-merchant-net').textContent = fmtVND(merchantNet);
     }
 
     async function loadAdminDashboardData() {
@@ -1677,39 +2779,58 @@
         renderWithdrawRequests(withdrawRes.data || []);
         await loadUsersList();
         await loadPlatformFund();
+        await WebTranslator.flushDom();
       } catch (err) {
         console.error('Failed to load admin data:', err);
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     }
 
     function renderMetrics(data) {
       if (!data) return;
-      const dict = I18N[currentLocale] || I18N.vi;
-      document.getElementById('kpi-members').textContent = Number(data.total_members || 0).toLocaleString('vi-VN');
-      document.getElementById('kpi-topup').textContent = Number(data.total_topup_amount || 0).toLocaleString('vi-VN') + ' đ';
-      document.getElementById('kpi-gmv').textContent = Number(data.total_payment_amount || 0).toLocaleString('vi-VN') + ' đ';
-      document.getElementById('kpi-pending').textContent = Number(data.pending_settlement_amount || 0).toLocaleString('vi-VN') + ' đ';
+      cachedMetrics = data;
+      const dict = tDict();
+      document.getElementById('kpi-members').textContent = fmtNum(data.total_members);
+      document.getElementById('kpi-topup').textContent = fmtVND(data.total_topup_amount);
+      document.getElementById('kpi-gmv').textContent = fmtVND(data.total_payment_amount);
+      document.getElementById('kpi-pending').textContent = fmtVND(data.pending_settlement_amount);
       document.getElementById('kpi-pending-count').textContent = dict.pendingCountFmt(Number(data.pending_settlement_batches || 0));
     }
 
     // ==================== ROLES & USERS ====================
     function populateMerchantDropdowns() {
+      const dict = tDict();
       const settleSel = document.getElementById('settle-merchant-select');
       const roleMerchantSel = document.getElementById('role-merchant-select');
-      const opts = cachedMerchants.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+      const prevSettleVal = settleSel.value;
+      const prevRoleMerchantVal = roleMerchantSel.value;
+      const opts = cachedMerchants.map(m => {
+        const tr = WebTranslator.parseDbTranslations(m.translations);
+        const label = WebTranslator.getImmediate(m.name, currentLocale, tr);
+        return `<option value="${escapeHtml(m.id)}" data-db-text="${escapeHtml(m.name)}"${tr ? ` data-db-tr="${escapeHtml(JSON.stringify(tr))}"` : ''}>${escapeHtml(label)}</option>`;
+      }).join('');
       settleSel.innerHTML = opts;
-      roleMerchantSel.innerHTML = `<option value="">-- Không gán --</option>${opts}`;
+      roleMerchantSel.innerHTML = `<option value="">${escapeHtml(dict.noAssignOpt)}</option>${opts}`;
+      if (prevSettleVal) settleSel.value = prevSettleVal;
+      if (prevRoleMerchantVal) roleMerchantSel.value = prevRoleMerchantVal;
       populateBranchSelect();
+      WebTranslator.flushDom(settleSel);
+      WebTranslator.flushDom(roleMerchantSel);
     }
 
     function populateBranchSelect() {
+      const dict = tDict();
       const mId = document.getElementById('role-merchant-select').value;
       const branchSel = document.getElementById('role-branch-select');
       const merchant = cachedMerchants.find(m => m.id === mId);
       const branches = merchant?.branches || [];
-      branchSel.innerHTML = `<option value="">-- Toàn cơ sở --</option>` +
-        branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      branchSel.innerHTML = `<option value="">${escapeHtml(dict.allBranchesOpt)}</option>` +
+        branches.map(b => {
+          const tr = WebTranslator.parseDbTranslations(b.translations);
+          const label = WebTranslator.getImmediate(b.name, currentLocale, tr);
+          return `<option value="${escapeHtml(b.id)}" data-db-text="${escapeHtml(b.name)}"${tr ? ` data-db-tr="${escapeHtml(JSON.stringify(tr))}"` : ''}>${escapeHtml(label)}</option>`;
+        }).join('');
+      WebTranslator.flushDom(branchSel);
     }
 
     async function loadUsersList() {
@@ -1726,12 +2847,13 @@
     }
 
     function renderUsers(users) {
-      const dict = I18N[currentLocale] || I18N.vi;
+      cachedUsers = users || [];
+      const dict = tDict();
       const tbody = document.getElementById('users-table-tbody');
       tbody.innerHTML = users.map(u => {
         const rolesHtml = (u.roles || []).map(r => `
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-pill text-[10px] font-bold ${getRoleBadgeStyle(r.role)} mr-1 mb-1">
-            ${r.role}${r.merchant_name ? ` · ${r.merchant_name}` : ''}
+            ${escapeHtml(r.role)}${r.merchant_name ? ` · ${dbSpan(r.merchant_name, r.merchant_translations)}` : ''}
           </span>
         `).join('') || '<span class="text-text-tertiary">MEMBER</span>';
 
@@ -1747,36 +2869,37 @@
 
         return `
           <tr class="hover:bg-surface-muted/50 transition">
-            <td class="py-3 px-4 font-bold text-text-primary">${u.full_name || '-'}</td>
+            <td class="py-3 px-4 font-bold text-text-primary">${escapeHtml(u.full_name || '-')}</td>
             <td class="py-3 px-4">
-              <div class="font-medium text-text-primary">${u.email}</div>
-              <div class="text-[11px] text-text-secondary tabular-nums">${u.phone || '-'}</div>
+              <div class="font-medium text-text-primary">${escapeHtml(u.email)}</div>
+              <div class="text-[11px] text-text-secondary tabular-nums">${escapeHtml(u.phone || '-')}</div>
             </td>
             <td class="py-3 px-4">${rolesHtml}</td>
-            <td class="py-3 px-4 font-semibold tabular-nums">${Number(u.balance || 0).toLocaleString('vi-VN')} đ</td>
+            <td class="py-3 px-4 font-semibold tabular-nums">${fmtVND(u.balance)}</td>
             <td class="py-3 px-4">
               <span class="px-2 py-0.5 rounded-pill text-[10px] font-bold ${isActive ? 'bg-success-container text-success' : 'bg-error-container text-error'}">
-                ${isActive ? dict.activeText : dict.lockedText}
+                ${isActive ? escapeHtml(dict.activeText) : escapeHtml(dict.lockedText)}
               </span>
             </td>
             <td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
               <button onclick="openEditRoleModal('${safeJson}')" class="px-2.5 py-1 bg-primary-container text-primary rounded-lg font-semibold hover:bg-primary hover:text-white transition">
-                Phân quyền
+                ${escapeHtml(dict.assignRoleBtn)}
               </button>
-              <button onclick="openWalletModal('${u.id}', '${(u.full_name || u.email).replace(/'/g, "\\'")}', ${Number(u.balance || 0)})" class="px-2.5 py-1 bg-success-container text-success rounded-lg font-semibold hover:bg-success hover:text-white transition">
-                Nạp/Rút
+              <button onclick="openWalletModal('${escapeHtml(u.id)}', '${escapeHtml((u.full_name || u.email).replace(/'/g, "\\'"))}', ${Number(u.balance || 0)})" class="px-2.5 py-1 bg-success-container text-success rounded-lg font-semibold hover:bg-success hover:text-white transition">
+                ${escapeHtml(dict.walletBtn)}
               </button>
-              <button onclick="toggleUserStatus('${u.id}', '${isActive ? 'LOCKED' : 'ACTIVE'}')" class="px-2.5 py-1 border border-border rounded-lg text-text-secondary hover:text-text-primary">
-                ${isActive ? 'Khoá' : 'Mở'}
+              <button onclick="toggleUserStatus('${escapeHtml(u.id)}', '${isActive ? 'LOCKED' : 'ACTIVE'}')" class="px-2.5 py-1 border border-border rounded-lg text-text-secondary hover:text-text-primary">
+                ${isActive ? escapeHtml(dict.lockBtn) : escapeHtml(dict.unlockBtn)}
               </button>
             </td>
           </tr>
         `;
       }).join('');
+      WebTranslator.flushDom(tbody);
     }
 
     function openCreateUserModal() {
-      document.getElementById('modal-role-title').textContent = I18N[currentLocale].addUserBtn;
+      document.getElementById('modal-role-title').textContent = tDict().addUserBtn;
       document.getElementById('role-user-id').value = '';
       document.getElementById('create-user-fields').classList.remove('hidden');
       document.getElementById('existing-user-summary').classList.add('hidden');
@@ -1790,7 +2913,7 @@
 
     function openEditRoleModal(encodedUser) {
       const u = JSON.parse(decodeURIComponent(encodedUser));
-      document.getElementById('modal-role-title').textContent = 'Cập nhật Phân quyền';
+      document.getElementById('modal-role-title').textContent = tDict().editRoleModalTitle;
       document.getElementById('role-user-id').value = u.id;
       document.getElementById('create-user-fields').classList.add('hidden');
       document.getElementById('existing-user-summary').classList.remove('hidden');
@@ -1820,6 +2943,7 @@
 
     document.getElementById('form-role').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const dict = tDict();
       const userId = document.getElementById('role-user-id').value;
       const role = document.getElementById('role-select').value;
       const merchant_id = (role === 'CASHIER' || role === 'MERCHANT_OWNER') ? (document.getElementById('role-merchant-select').value || null) : null;
@@ -1838,18 +2962,18 @@
               branch_id
             })
           });
-          showToast('Đã tạo tài khoản & phân quyền trong DB!');
+          showToast(dict.toastUserCreated);
         } else {
           await apiFetch(`/admin/users/${userId}/role`, {
             method: 'POST',
             body: JSON.stringify({ role, merchant_id, branch_id, replaceExisting: true })
           });
-          showToast('Đã cập nhật phân quyền thành công!');
+          showToast(dict.toastRoleUpdated);
         }
         closeRoleModal();
         await loadAdminDashboardData();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     });
 
@@ -1859,36 +2983,37 @@
           method: 'PATCH',
           body: JSON.stringify({ status: nextStatus })
         });
-        showToast('Đã cập nhật trạng thái tài khoản!');
+        showToast(tDict().toastUserStatusUpdated);
         await loadUsersList();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     }
 
     // ==================== PACKAGES ====================
     function renderPackages(packages) {
-      const dict = I18N[currentLocale] || I18N.vi;
+      cachedPackages = packages || [];
+      const dict = tDict();
       const tbody = document.getElementById('packages-table-tbody');
-      tbody.innerHTML = packages.map(p => {
+      tbody.innerHTML = packages.map((p, idx) => {
         const active = !!p.is_active;
         return `
           <tr class="hover:bg-surface-muted/50 transition">
             <td class="py-3 px-4 font-bold text-text-primary flex items-center gap-2">
               <span class="w-2 h-2 rounded-full ${active ? 'bg-success' : 'bg-text-tertiary'}"></span>
-              ${p.name}
+              ${dbSpan(p.name, p.translations)}
             </td>
-            <td class="py-3 px-4 font-semibold tabular-nums">${Number(p.amount).toLocaleString('vi-VN')} đ</td>
-            <td class="py-3 px-4 text-tertiary font-bold tabular-nums">+${Number(p.bonus_amount).toLocaleString('vi-VN')} đ</td>
+            <td class="py-3 px-4 font-semibold tabular-nums">${fmtVND(p.amount)}</td>
+            <td class="py-3 px-4 text-tertiary font-bold tabular-nums">+${fmtVND(p.bonus_amount)}</td>
             <td class="py-3 px-4">
               <span class="px-2 py-0.5 rounded-pill text-[10px] font-bold ${active ? 'bg-success-container text-success' : 'bg-surface-muted text-text-tertiary'}">
-                ${active ? dict.activeText : dict.pausedText}
+                ${active ? escapeHtml(dict.activeText) : escapeHtml(dict.pausedText)}
               </span>
             </td>
             <td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
-              <button onclick="previewPackage('${p.name.replace(/'/g, "\\'")}', ${Number(p.amount)}, ${Number(p.bonus_amount)})" class="text-primary hover:underline font-semibold">Preview</button>
-              <button onclick="togglePackageActive('${p.id}', ${active ? 0 : 1})" class="text-text-secondary hover:text-text-primary font-semibold">
-                ${active ? 'Tạm dừng' : 'Kích hoạt'}
+              <button onclick="previewPackageByIndex(${idx})" class="text-primary hover:underline font-semibold">${escapeHtml(dict.previewBtn)}</button>
+              <button onclick="togglePackageActive('${escapeHtml(p.id)}', ${active ? 0 : 1})" class="text-text-secondary hover:text-text-primary font-semibold">
+                ${active ? escapeHtml(dict.pauseBtn) : escapeHtml(dict.activateBtn)}
               </button>
             </td>
           </tr>
@@ -1896,14 +3021,30 @@
       }).join('');
 
       if (packages[0]) {
-        previewPackage(packages[0].name, Number(packages[0].amount), Number(packages[0].bonus_amount));
+        previewPackageByIndex(0);
       }
+      WebTranslator.flushDom(tbody);
     }
 
-    function previewPackage(name, amount, bonus) {
-      document.getElementById('preview-pkg-name').textContent = name;
-      document.getElementById('preview-pkg-amount').textContent = amount.toLocaleString('vi-VN') + ' đ';
-      document.getElementById('preview-pkg-bonus').textContent = '+' + bonus.toLocaleString('vi-VN') + ' đ';
+    function previewPackageByIndex(idx) {
+      const p = cachedPackages[idx];
+      if (!p) return;
+      previewPackage(p.name, Number(p.amount), Number(p.bonus_amount), p.translations);
+    }
+
+    function previewPackage(name, amount, bonus, translations = null) {
+      const nameEl = document.getElementById('preview-pkg-name');
+      const parsed = WebTranslator.parseDbTranslations(translations);
+      nameEl.setAttribute('data-db-text', name);
+      if (parsed) nameEl.setAttribute('data-db-tr', JSON.stringify(parsed));
+      else nameEl.removeAttribute('data-db-tr');
+      nameEl.textContent = WebTranslator.getImmediate(name, currentLocale, parsed);
+      WebTranslator.translateText(name, currentLocale, parsed).then(tr => {
+        if (nameEl.getAttribute('data-db-text') === name) nameEl.textContent = tr;
+      });
+
+      document.getElementById('preview-pkg-amount').textContent = fmtVND(amount);
+      document.getElementById('preview-pkg-bonus').textContent = '+' + fmtVND(bonus);
       const pct = amount > 0 ? ((bonus / amount) * 100).toFixed(1) : '0';
       document.getElementById('preview-pkg-pct').textContent = `+${pct}%`;
     }
@@ -1928,10 +3069,10 @@
           })
         });
         closePackageModal();
-        showToast('Đã lưu gói nạp mới vào DB!');
+        showToast(tDict().toastPackageSaved);
         await loadAdminDashboardData();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     });
 
@@ -1941,37 +3082,39 @@
           method: 'PATCH',
           body: JSON.stringify({ is_active: !!nextActive })
         });
-        showToast('Đã cập nhật trạng thái gói nạp!');
+        showToast(tDict().toastPackageUpdated);
         await loadAdminDashboardData();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     }
 
     // ==================== RULES ====================
     function renderRules(rules) {
-      const dict = I18N[currentLocale] || I18N.vi;
+      cachedRules = rules || [];
+      const dict = tDict();
       const tbody = document.getElementById('policies-table-tbody');
       tbody.innerHTML = rules.map(r => {
         const active = !!r.is_active;
+        const ruleLabel = dict.ruleTypeLabels[r.rule_type] || r.rule_type;
         return `
           <tr class="hover:bg-surface-muted/50 transition">
             <td class="py-3 px-4 font-bold text-text-primary">
               <span class="px-2 py-0.5 rounded text-[10px] ${r.rule_type === 'MEMBER_DISCOUNT' ? 'bg-emerald-100 text-emerald-800' : (r.rule_type === 'PLATFORM_COMMISSION' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800')}">
-                ${r.rule_type}
+                ${escapeHtml(ruleLabel)}
               </span>
             </td>
             <td class="py-3 px-4 font-extrabold text-primary tabular-nums">${r.percentage}%</td>
-            <td class="py-3 px-4 text-text-secondary">Toàn hệ thống</td>
-            <td class="py-3 px-4 font-semibold tabular-nums">Priority ${r.priority}</td>
+            <td class="py-3 px-4 text-text-secondary">${escapeHtml(dict.systemScopeText)}</td>
+            <td class="py-3 px-4 font-semibold tabular-nums">${escapeHtml(dict.priorityPrefix)} ${r.priority}</td>
             <td class="py-3 px-4">
               <span class="px-2 py-0.5 rounded-pill text-[10px] font-bold ${active ? 'bg-success-container text-success' : 'bg-surface-muted text-text-tertiary'}">
-                ${active ? dict.activeText : dict.pausedText}
+                ${active ? escapeHtml(dict.activeText) : escapeHtml(dict.pausedText)}
               </span>
             </td>
             <td class="py-3 px-4 text-right">
-              <button onclick="toggleRuleActive('${r.id}', ${active ? 0 : 1})" class="text-primary hover:underline font-semibold">
-                ${active ? 'Tạm dừng' : 'Kích hoạt'}
+              <button onclick="toggleRuleActive('${escapeHtml(r.id)}', ${active ? 0 : 1})" class="text-primary hover:underline font-semibold">
+                ${active ? escapeHtml(dict.pauseBtn) : escapeHtml(dict.activateBtn)}
               </button>
             </td>
           </tr>
@@ -1985,18 +3128,20 @@
           method: 'PATCH',
           body: JSON.stringify({ is_active: !!nextActive })
         });
-        showToast('Đã cập nhật chính sách phí!');
+        showToast(tDict().toastRuleUpdated);
         await loadAdminDashboardData();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     }
 
     // ==================== SETTLEMENTS & MAKER-CHECKER (DB SYNCED) ====================
     function renderSettlements(items) {
+      cachedSettlements = items || [];
+      const dict = tDict();
       const tbody = document.getElementById('settlement-table-tbody');
       if (!items.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-text-secondary">Chưa có kỳ đối soát nào trong DB.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-text-secondary">${escapeHtml(dict.emptySettlements)}</td></tr>`;
         return;
       }
       tbody.innerHTML = items.map(s => {
@@ -2005,31 +3150,34 @@
         else if (s.status === 'SUBMITTED') statusClass = 'bg-warning-container text-warning';
         else if (s.status === 'REJECTED') statusClass = 'bg-error-container text-error';
 
-        let actionHtml = `<span class="text-text-tertiary text-[11px]">${s.reviewed_at ? new Date(s.reviewed_at).toLocaleDateString('vi-VN') : 'Đã chốt'}</span>`;
+        const statusLabel = dict.statusLabels[s.status] || s.status;
+
+        let actionHtml = `<span class="text-text-tertiary text-[11px]">${s.reviewed_at ? new Date(s.reviewed_at).toLocaleDateString(getDateLocale()) : escapeHtml(dict.finalizedText)}</span>`;
         if (s.status === 'DRAFT') {
           actionHtml = `
-            <button onclick="submitDraftSettlement('${s.id}')" class="px-3 py-1 bg-secondary text-white text-[11px] font-semibold rounded-lg hover:bg-primary shadow-xs mr-1">Gửi duyệt</button>
-            <button onclick="openDrawer('${s.id}')" class="px-3 py-1 bg-primary text-white text-[11px] font-semibold rounded-lg hover:bg-primary-hover shadow-xs">Phê duyệt</button>
+            <button onclick="submitDraftSettlement('${escapeHtml(s.id)}')" class="px-3 py-1 bg-secondary text-white text-[11px] font-semibold rounded-lg hover:bg-primary shadow-xs mr-1">${escapeHtml(dict.submitReviewBtn)}</button>
+            <button onclick="openDrawer('${escapeHtml(s.id)}')" class="px-3 py-1 bg-primary text-white text-[11px] font-semibold rounded-lg hover:bg-primary-hover shadow-xs">${escapeHtml(dict.approveActionBtn)}</button>
           `;
         } else if (s.status === 'SUBMITTED') {
-          actionHtml = `<button onclick="openDrawer('${s.id}')" class="px-3 py-1 bg-primary text-white text-[11px] font-semibold rounded-lg hover:bg-primary-hover shadow-xs">Duyệt Maker-Checker</button>`;
+          actionHtml = `<button onclick="openDrawer('${escapeHtml(s.id)}')" class="px-3 py-1 bg-primary text-white text-[11px] font-semibold rounded-lg hover:bg-primary-hover shadow-xs">${escapeHtml(dict.makerCheckerBtn)}</button>`;
         }
 
         return `
           <tr class="hover:bg-surface-muted/50 transition">
-            <td class="py-3 px-4 font-mono font-bold text-text-primary">${s.batch_code}</td>
-            <td class="py-3 px-4 font-medium">${s.merchant_name || '-'}</td>
-            <td class="py-3 px-4 tabular-nums">${s.total_transactions || 0} GD</td>
-            <td class="py-3 px-4 font-semibold tabular-nums">${Number(s.total_gross || 0).toLocaleString('vi-VN')} đ</td>
-            <td class="py-3 px-4 font-extrabold text-primary tabular-nums">${Number(s.total_net || 0).toLocaleString('vi-VN')} đ</td>
+            <td class="py-3 px-4 font-mono font-bold text-text-primary">${escapeHtml(s.batch_code)}</td>
+            <td class="py-3 px-4 font-medium">${s.merchant_name ? dbSpan(s.merchant_name, s.merchant_translations) : '-'}</td>
+            <td class="py-3 px-4 tabular-nums">${s.total_transactions || 0} ${escapeHtml(dict.txUnit)}</td>
+            <td class="py-3 px-4 font-semibold tabular-nums">${fmtVND(s.total_gross)}</td>
+            <td class="py-3 px-4 font-extrabold text-primary tabular-nums">${fmtVND(s.total_net)}</td>
             <td class="py-3 px-4">
-              <span class="px-2 py-0.5 rounded-pill text-[10px] font-bold ${statusClass}">${s.status}</span>
+              <span class="px-2 py-0.5 rounded-pill text-[10px] font-bold ${statusClass}">${escapeHtml(statusLabel)}</span>
             </td>
-            <td class="py-3 px-4 text-text-secondary max-w-[200px] truncate">${s.audit_note || '-'}</td>
+            <td class="py-3 px-4 text-text-secondary max-w-[200px] truncate">${s.audit_note ? dbSpan(s.audit_note) : '-'}</td>
             <td class="py-3 px-4 text-right whitespace-nowrap">${actionHtml}</td>
           </tr>
         `;
       }).join('');
+      WebTranslator.flushDom(tbody);
     }
 
     async function createNewSettlementBatch() {
@@ -2039,10 +3187,10 @@
           method: 'POST',
           body: JSON.stringify({ merchant_id: merchantId })
         });
-        showToast('Đã tạo kỳ đối soát mới trong cơ sở dữ liệu!');
+        showToast(tDict().toastSettlementCreated);
         await loadAdminDashboardData();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     }
 
@@ -2050,23 +3198,30 @@
       try {
         await apiFetch(`/admin/settlements/${id}/submit`, {
           method: 'POST',
-          body: JSON.stringify({ audit_note: 'Maker đã gửi hồ sơ đối soát chờ Checker phê duyệt.' })
+          body: JSON.stringify({ audit_note: tDict().makerDefaultNote })
         });
-        showToast('Đã chuyển trạng thái sang SUBMITTED!');
+        showToast(tDict().toastSettlementSubmitted);
         await loadAdminDashboardData();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     }
 
     function openDrawer(id) {
       const batch = cachedSettlements.find(s => s.id === id);
       if (!batch) return;
+      const dict = tDict();
       activeSettlementId = batch.id;
-      document.getElementById('drawer-batch-info').textContent = `${batch.batch_code} · ${batch.merchant_name}`;
-      document.getElementById('drawer-tx-count').textContent = `${batch.total_transactions || 0} GD`;
-      document.getElementById('drawer-gross').textContent = `${Number(batch.total_gross || 0).toLocaleString('vi-VN')} đ`;
-      document.getElementById('drawer-net').textContent = `${Number(batch.total_net || 0).toLocaleString('vi-VN')} đ`;
+      const mName = WebTranslator.getImmediate(batch.merchant_name || '', currentLocale, batch.merchant_translations);
+      document.getElementById('drawer-batch-info').textContent = `${batch.batch_code} · ${mName}`;
+      WebTranslator.translateText(batch.merchant_name || '', currentLocale, batch.merchant_translations).then(trName => {
+        if (activeSettlementId === batch.id) {
+          document.getElementById('drawer-batch-info').textContent = `${batch.batch_code} · ${trName}`;
+        }
+      });
+      document.getElementById('drawer-tx-count').textContent = `${batch.total_transactions || 0} ${dict.txUnit}`;
+      document.getElementById('drawer-gross').textContent = fmtVND(batch.total_gross);
+      document.getElementById('drawer-net').textContent = fmtVND(batch.total_net);
       document.getElementById('drawer-audit-note').value = batch.audit_note || '';
       document.getElementById('reconcile-drawer').classList.remove('hidden');
     }
@@ -2085,10 +3240,10 @@
           body: JSON.stringify({ audit_note: note })
         });
         closeDrawer();
-        showToast('Đã phê duyệt & cập nhật DB thành công!');
+        showToast(tDict().toastSettlementApproved);
         await loadAdminDashboardData();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     }
 
@@ -2101,10 +3256,10 @@
           body: JSON.stringify({ audit_note: note })
         });
         closeDrawer();
-        showToast('Đã từ chối kỳ đối soát & lưu DB.', 'error');
+        showToast(tDict().toastSettlementRejected, 'error');
         await loadAdminDashboardData();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     }
 
@@ -2112,92 +3267,113 @@
     async function loadPlatformFund() {
       try {
         const res = await apiFetch('/admin/platform-fund');
-        const d = res.data;
-        const fmt = n => Number(n || 0).toLocaleString('vi-VN') + ' đ';
-
-        document.getElementById('fund-cash').textContent = fmt(d.cash_fund);
-        document.getElementById('fund-pending').textContent = fmt(d.pending_payout);
-        document.getElementById('fund-commission').textContent = fmt(d.total_commission);
-        document.getElementById('fund-net').textContent = fmt(d.net_profit);
-        document.getElementById('profit-available').textContent = fmt(d.net_profit);
-        document.getElementById('profit-amount').value = Math.max(0, Math.floor(d.net_profit));
-
-        const alert = document.getElementById('fund-alert');
-        if (d.is_low_fund) alert.classList.remove('hidden');
-        else alert.classList.add('hidden');
+        renderPlatformFund(res.data);
       } catch (err) {
         console.warn('Platform fund error:', err.message);
       }
     }
 
+    function renderPlatformFund(d) {
+      if (!d) return;
+      cachedPlatformFund = d;
+      document.getElementById('fund-cash').textContent = fmtVND(d.cash_fund);
+      document.getElementById('fund-pending').textContent = fmtVND(d.pending_payout);
+      document.getElementById('fund-commission').textContent = fmtVND(d.total_commission);
+      document.getElementById('fund-net').textContent = fmtVND(d.net_profit);
+      document.getElementById('profit-available').textContent = fmtVND(d.net_profit);
+      document.getElementById('profit-amount').value = Math.max(0, Math.floor(d.net_profit));
+
+      const alert = document.getElementById('fund-alert');
+      if (d.is_low_fund) alert.classList.remove('hidden');
+      else alert.classList.add('hidden');
+    }
+
     async function submitProfitWithdraw() {
+      const dict = tDict();
       const bank = document.getElementById('profit-bank-name').value.trim();
       const acc = document.getElementById('profit-bank-acc').value.trim();
       const amount = Number(document.getElementById('profit-amount').value);
-      if (!bank || !acc) { showToast('Nhập tên ngân hàng và số tài khoản', 'error'); return; }
-      if (!amount || amount < 100000) { showToast('Số tiền tối thiểu 100,000 đ', 'error'); return; }
+      if (!bank || !acc) { showToast(dict.toastEnterBankAcc, 'error'); return; }
+      if (!amount || amount < 100000) { showToast(dict.toastMinWithdraw100k, 'error'); return; }
       try {
         const res = await apiFetch('/admin/platform-fund/withdraw', {
           method: 'POST',
           body: JSON.stringify({ amount, bank_name: bank, bank_account: acc })
         });
-        showToast(`✅ ${res.data.message}`);
+        const msg = await WebTranslator.translateText(res.data.message || dict.toastWithdrawSubmitted, currentLocale);
+        showToast(`✅ ${msg}`);
         await loadPlatformFund();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     }
 
     // ==================== MERCHANT STATS ====================
     function renderMerchantStats(stats) {
-      // Cards
+      cachedMerchantStats = stats || [];
+      const dict = tDict();
       const grid = document.getElementById('merchant-stats-grid');
-      grid.innerHTML = stats.map(s => `
+      grid.innerHTML = stats.map((s, idx) => `
         <div class="bg-surface p-5 rounded-2xl border border-border shadow-xs">
-          <div class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">${s.merchant_name}</div>
-          <div class="text-2xl font-extrabold text-primary tabular-nums">${Number(s.total_net).toLocaleString('vi-VN')} đ</div>
-          <div class="text-xs text-text-secondary mt-1">Thực nhận sau phí · ${s.tx_count} giao dịch</div>
+          <div class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">${dbSpan(s.merchant_name, s.merchant_translations)}</div>
+          <div class="text-2xl font-extrabold text-primary tabular-nums">${fmtVND(s.total_net)}</div>
+          <div class="text-xs text-text-secondary mt-1">${escapeHtml(dict.netAfterFeeFmt(s.tx_count))}</div>
           <div class="mt-3 pt-3 border-t border-border flex justify-between items-center text-xs">
             <div>
-              <span class="text-warning font-semibold">Chờ rút: ${Number(s.pending_payout).toLocaleString('vi-VN')} đ</span>
+              <span class="text-warning font-semibold">${escapeHtml(dict.pendingWithdrawLabel)} ${fmtVND(s.pending_payout)}</span>
             </div>
             ${Number(s.pending_payout) > 0 ? `
-            <button onclick="openWithdrawModal('${s.merchant_id}','${s.merchant_name.replace(/'/g,"\\'")}',${s.pending_payout})"
+            <button onclick="openWithdrawModalByIndex(${idx})"
               class="px-3 py-1.5 bg-primary text-white font-bold rounded-lg text-[11px] hover:bg-primary-hover flex items-center gap-1 shadow">
-              <span class="material-symbols-outlined text-sm">account_balance</span> Rút tiền
-            </button>` : `<span class="text-success font-semibold">Đã nhận: ${Number(s.total_settled).toLocaleString('vi-VN')} đ</span>`}
+              <span class="material-symbols-outlined text-sm">account_balance</span> ${escapeHtml(dict.withdrawBtnShort)}
+            </button>` : `<span class="text-success font-semibold">${escapeHtml(dict.settledLabel)} ${fmtVND(s.total_settled)}</span>`}
           </div>
         </div>
-      `).join('') || '<div class="col-span-3 text-center text-text-secondary py-8">Chưa có giao dịch nào.</div>';
+      `).join('') || `<div class="col-span-3 text-center text-text-secondary py-8">${escapeHtml(dict.emptyMerchantStats)}</div>`;
 
-      // Table
       const tbody = document.getElementById('merchant-stats-tbody');
-      tbody.innerHTML = stats.map(s => `
+      tbody.innerHTML = stats.map((s, idx) => `
         <tr class="hover:bg-surface-muted/50 transition">
-          <td class="py-3 px-4 font-bold text-text-primary">${s.merchant_name}</td>
-          <td class="py-3 px-4 tabular-nums">${s.tx_count} GD</td>
-          <td class="py-3 px-4 tabular-nums font-semibold">${Number(s.total_gross).toLocaleString('vi-VN')} đ</td>
-          <td class="py-3 px-4 tabular-nums text-warning font-semibold">-${Number(s.total_fee).toLocaleString('vi-VN')} đ</td>
-          <td class="py-3 px-4 tabular-nums font-extrabold text-primary">${Number(s.total_net).toLocaleString('vi-VN')} đ</td>
-          <td class="py-3 px-4 tabular-nums text-success">${Number(s.total_settled).toLocaleString('vi-VN')} đ</td>
-          <td class="py-3 px-4 tabular-nums font-bold text-warning">${Number(s.pending_payout).toLocaleString('vi-VN')} đ</td>
+          <td class="py-3 px-4 font-bold text-text-primary">${dbSpan(s.merchant_name, s.merchant_translations)}</td>
+          <td class="py-3 px-4 tabular-nums">${s.tx_count} ${escapeHtml(dict.txUnit)}</td>
+          <td class="py-3 px-4 tabular-nums font-semibold">${fmtVND(s.total_gross)}</td>
+          <td class="py-3 px-4 tabular-nums text-warning font-semibold">-${fmtVND(s.total_fee)}</td>
+          <td class="py-3 px-4 tabular-nums font-extrabold text-primary">${fmtVND(s.total_net)}</td>
+          <td class="py-3 px-4 tabular-nums text-success">${fmtVND(s.total_settled)}</td>
+          <td class="py-3 px-4 tabular-nums font-bold text-warning">${fmtVND(s.pending_payout)}</td>
           <td class="py-3 px-4 text-right">
             ${Number(s.pending_payout) > 0 ? `
-            <button onclick="openWithdrawModal('${s.merchant_id}','${s.merchant_name.replace(/'/g,"\\'")}',${s.pending_payout})"
-              class="px-3 py-1.5 bg-primary text-white text-[11px] font-bold rounded-lg hover:bg-primary-hover shadow flex items-center gap-1">
-              <span class="material-symbols-outlined text-sm">account_balance</span> Rút tiền
-            </button>` : '<span class="text-success text-[11px] font-semibold">Đã giải ngân</span>'}
+            <button onclick="openWithdrawModalByIndex(${idx})"
+              class="px-3 py-1.5 bg-primary text-white text-[11px] font-bold rounded-lg hover:bg-primary-hover shadow flex items-center gap-1 ml-auto">
+              <span class="material-symbols-outlined text-sm">account_balance</span> ${escapeHtml(dict.withdrawBtnShort)}
+            </button>` : `<span class="text-success text-[11px] font-semibold">${escapeHtml(dict.disbursedBadge)}</span>`}
           </td>
         </tr>
-      `).join('') || '<tr><td colspan="8" class="py-8 text-center text-text-secondary">Chưa có dữ liệu.</td></tr>';
+      `).join('') || `<tr><td colspan="8" class="py-8 text-center text-text-secondary">${escapeHtml(dict.emptyTableData)}</td></tr>`;
+
+      WebTranslator.flushDom(grid);
+      WebTranslator.flushDom(tbody);
     }
 
-    // Withdraw modal functions
     let withdrawMerchantId = null;
-    function openWithdrawModal(merchantId, merchantName, available) {
+    function openWithdrawModalByIndex(idx) {
+      const s = cachedMerchantStats[idx];
+      if (!s) return;
+      openWithdrawModal(s.merchant_id, s.merchant_name, s.pending_payout, s.merchant_translations);
+    }
+
+    function openWithdrawModal(merchantId, merchantName, available, merchantTranslations = null) {
       withdrawMerchantId = merchantId;
-      document.getElementById('withdraw-merchant-name').textContent = merchantName;
-      document.getElementById('withdraw-available').textContent = Number(available).toLocaleString('vi-VN') + ' đ';
+      const nameEl = document.getElementById('withdraw-merchant-name');
+      const parsed = WebTranslator.parseDbTranslations(merchantTranslations);
+      nameEl.setAttribute('data-db-text', merchantName);
+      if (parsed) nameEl.setAttribute('data-db-tr', JSON.stringify(parsed));
+      else nameEl.removeAttribute('data-db-tr');
+      nameEl.textContent = WebTranslator.getImmediate(merchantName, currentLocale, parsed);
+      WebTranslator.translateText(merchantName, currentLocale, parsed).then(tr => {
+        if (nameEl.getAttribute('data-db-text') === merchantName) nameEl.textContent = tr;
+      });
+      document.getElementById('withdraw-available').textContent = fmtVND(available);
       document.getElementById('withdraw-amount-input').value = available;
       document.getElementById('withdraw-bank-name').value = '';
       document.getElementById('withdraw-bank-acc').value = '';
@@ -2208,21 +3384,25 @@
       withdrawMerchantId = null;
     }
     async function submitWithdrawRequest() {
+      const dict = tDict();
       const bank = document.getElementById('withdraw-bank-name').value.trim();
       const acc = document.getElementById('withdraw-bank-acc').value.trim();
       const amount = Number(document.getElementById('withdraw-amount-input').value);
-      if (!bank || !acc) { showToast('Vui lòng nhập tên ngân hàng và số tài khoản', 'error'); return; }
-      if (!amount || amount < 100000) { showToast('Số tiền rút tối thiểu 100,000 đ', 'error'); return; }
+      if (!bank || !acc) { showToast(dict.toastEnterBankAcc, 'error'); return; }
+      if (!amount || amount < 100000) { showToast(dict.toastMinWithdraw100k, 'error'); return; }
       try {
         const res = await apiFetch('/admin/withdraw-requests/submit', {
           method: 'POST',
           body: JSON.stringify({ merchant_id: withdrawMerchantId, bank_name: bank, bank_account: acc, amount })
         });
         closeWithdrawModal();
-        showToast(`✅ ${res.data?.message || 'Đã gửi yêu cầu rút tiền thành công!'}`);
+        const msg = res.data?.message
+          ? await WebTranslator.translateText(res.data.message, currentLocale)
+          : dict.toastWithdrawSubmitted;
+        showToast(`✅ ${msg}`);
         await loadPortalData();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     }
 
@@ -2231,55 +3411,59 @@
       try {
         const res = await apiFetch('/admin/withdraw-requests');
         renderWithdrawRequests(res.data || []);
-        showToast('Đã làm mới danh sách yêu cầu rút tiền!');
+        showToast(tDict().toastWithdrawRefreshed);
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     }
 
     function renderWithdrawRequests(items) {
+      cachedWithdraws = items || [];
+      const dict = tDict();
       const tbody = document.getElementById('withdraw-tbody');
       tbody.innerHTML = items.map(w => {
         const isPaid = w.status === 'PAID';
         const isAdmin = currentRole === 'ADMIN';
         return `
           <tr class="hover:bg-surface-muted/50 transition">
-            <td class="py-3 px-4 font-mono font-bold text-text-primary text-[11px]">${w.id}</td>
-            <td class="py-3 px-4 font-semibold">${w.merchant_name}</td>
-            <td class="py-3 px-4 font-extrabold tabular-nums text-primary">${Number(w.amount).toLocaleString('vi-VN')} đ</td>
+            <td class="py-3 px-4 font-mono font-bold text-text-primary text-[11px]">${escapeHtml(w.id)}</td>
+            <td class="py-3 px-4 font-semibold">${w.merchant_name ? dbSpan(w.merchant_name, w.merchant_translations) : '-'}</td>
+            <td class="py-3 px-4 font-extrabold tabular-nums text-primary">${fmtVND(w.amount)}</td>
             <td class="py-3 px-4 text-text-secondary">
-              <div class="font-semibold">${w.bank_name || '-'}</div>
-              <div class="font-mono text-[11px]">${w.bank_account || '-'}</div>
+              <div class="font-semibold">${escapeHtml(w.bank_name || '-')}</div>
+              <div class="font-mono text-[11px]">${escapeHtml(w.bank_account || '-')}</div>
             </td>
-            <td class="py-3 px-4 text-text-secondary">${new Date(w.created_at || w.requested_at).toLocaleDateString('vi-VN')}</td>
+            <td class="py-3 px-4 text-text-secondary">${new Date(w.created_at || w.requested_at).toLocaleDateString(getDateLocale())}</td>
             <td class="py-3 px-4">
               <span class="px-2 py-0.5 rounded-pill text-[10px] font-bold ${isPaid ? 'bg-success-container text-success' : 'bg-warning-container text-warning'}">
-                ${isPaid ? '✓ Đã chuyển' : 'Chờ duyệt'}
+                ${isPaid ? escapeHtml(dict.paidBadge) : escapeHtml(dict.pendingApproveBadge)}
               </span>
             </td>
             <td class="py-3 px-4 text-right">
               ${!isPaid && isAdmin ? `
-                <button onclick="approveWithdraw('${w.id}', this)" class="px-3 py-1.5 bg-primary text-white text-[11px] font-bold rounded-lg hover:bg-primary-hover shadow flex items-center gap-1 ml-auto">
-                  <span class="material-symbols-outlined text-sm">account_balance</span> Duyệt giải ngân
+                <button onclick="approveWithdraw('${escapeHtml(w.id)}', this)" class="px-3 py-1.5 bg-primary text-white text-[11px] font-bold rounded-lg hover:bg-primary-hover shadow flex items-center gap-1 ml-auto">
+                  <span class="material-symbols-outlined text-sm">account_balance</span> ${escapeHtml(dict.approveDisburseBtn)}
                 </button>
-              ` : isPaid ? '<span class="text-success text-[11px] font-semibold">✓ Hoàn tất</span>' : '<span class="text-warning text-[11px]">Chờ Admin duyệt</span>'}
+              ` : isPaid ? `<span class="text-success text-[11px] font-semibold">${escapeHtml(dict.completedBadge)}</span>` : `<span class="text-warning text-[11px]">${escapeHtml(dict.waitAdminApprove)}</span>`}
             </td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="7" class="py-8 text-center text-text-secondary">Không có yêu cầu rút tiền nào.</td></tr>';
+      }).join('') || `<tr><td colspan="7" class="py-8 text-center text-text-secondary">${escapeHtml(dict.emptyWithdraws)}</td></tr>`;
+      WebTranslator.flushDom(tbody);
     }
 
     async function approveWithdraw(id, btn) {
+      const dict = tDict();
       btn.disabled = true;
-      btn.textContent = 'Đang xử lý...';
+      btn.textContent = dict.processingText;
       try {
         await apiFetch(`/admin/withdraw-requests/${id}/approve`, { method: 'POST' });
-        showToast('Đã duyệt giải ngân thành công! Tiền sẽ được chuyển trong 1-2 ngày làm việc.');
+        showToast(dict.toastWithdrawApproved);
         await loadWithdrawRequests();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
         btn.disabled = false;
-        btn.textContent = 'Duyệt giải ngân';
+        btn.textContent = dict.approveDisburseBtn;
       }
     }
 
@@ -2287,7 +3471,7 @@
     function openWalletModal(userId, userName, currentBalance) {
       document.getElementById('wallet-user-id').value = userId;
       document.getElementById('wallet-user-name').textContent = userName;
-      document.getElementById('wallet-current-balance').textContent = Number(currentBalance).toLocaleString('vi-VN') + ' đ';
+      document.getElementById('wallet-current-balance').textContent = fmtVND(currentBalance);
       document.getElementById('wallet-amount').value = 1000000;
       document.getElementById('wallet-note').value = '';
       document.getElementById('modal-wallet').classList.remove('hidden');
@@ -2298,11 +3482,12 @@
     }
 
     async function adjustWallet(type) {
+      const dict = tDict();
       const userId = document.getElementById('wallet-user-id').value;
       const amount = Number(document.getElementById('wallet-amount').value);
       const note = document.getElementById('wallet-note').value.trim();
       if (!amount || amount < 10000) {
-        showToast('Số tiền tối thiểu 10,000 đ', 'error');
+        showToast(dict.toastMinAdjust10k, 'error');
         return;
       }
       try {
@@ -2311,19 +3496,21 @@
           body: JSON.stringify({ amount, type, note })
         });
         closeWalletModal();
-        showToast(`${type === 'TOPUP' ? 'Nạp' : 'Rút'} ${amount.toLocaleString('vi-VN')} đ thành công! Số dư mới: ${Number(res.data.newBalance).toLocaleString('vi-VN')} đ`);
+        showToast(dict.toastWalletAdjustedFmt(type === 'TOPUP', fmtVND(amount), fmtVND(res.data.newBalance)));
         await loadAdminDashboardData();
       } catch (err) {
-        showToast(err.message, 'error');
+        showTranslatedError(err);
       }
     }
 
     // ==================== LEDGER (DB SYNCED) ====================
     function renderLedger(items) {
+      cachedLedger = items || [];
+      const dict = tDict();
       const tbody1 = document.getElementById('dashboard-ledger-tbody');
       const tbody2 = document.getElementById('full-ledger-tbody');
       if (!items.length) {
-        const emptyRow = `<tr><td colspan="7" class="py-8 text-center text-text-secondary">Chưa có bút toán sổ cái nào trong DB.</td></tr>`;
+        const emptyRow = `<tr><td colspan="7" class="py-8 text-center text-text-secondary">${escapeHtml(dict.emptyLedger)}</td></tr>`;
         tbody1.innerHTML = emptyRow;
         tbody2.innerHTML = emptyRow;
         return;
@@ -2331,27 +3518,29 @@
 
       const html = items.map(l => `
         <tr class="hover:bg-surface-muted/50 transition">
-          <td class="py-3 px-4 font-mono text-text-secondary tabular-nums">${new Date(l.created_at).toLocaleString('vi-VN')}</td>
+          <td class="py-3 px-4 font-mono text-text-secondary tabular-nums">${new Date(l.created_at).toLocaleString(getDateLocale())}</td>
           <td class="py-3 px-4">
-            <div class="font-semibold text-text-primary">${l.user_name || '-'}</div>
-            <div class="text-[11px] text-text-secondary">${l.user_email || ''}</div>
+            <div class="font-semibold text-text-primary">${escapeHtml(l.user_name || '-')}</div>
+            <div class="text-[11px] text-text-secondary">${escapeHtml(l.user_email || '')}</div>
           </td>
           <td class="py-3 px-4">
             <span class="px-2 py-0.5 rounded text-[10px] font-bold ${l.entry_type === 'CREDIT' ? 'bg-success-container text-success' : 'bg-error-container text-error'}">
-              ${l.entry_type}
+              ${escapeHtml(dict.entryTypeLabels[l.entry_type] || l.entry_type)}
             </span>
           </td>
           <td class="py-3 px-4 font-extrabold tabular-nums ${l.entry_type === 'CREDIT' ? 'text-success' : 'text-error'}">
-            ${l.entry_type === 'CREDIT' ? '+' : '-'}${Number(l.amount || 0).toLocaleString('vi-VN')} đ
+            ${l.entry_type === 'CREDIT' ? '+' : '-'}${fmtVND(l.amount)}
           </td>
-          <td class="py-3 px-4 font-semibold tabular-nums">${Number(l.balance_after || 0).toLocaleString('vi-VN')} đ</td>
-          <td class="py-3 px-4 font-mono font-bold text-text-primary">${l.reference_id || l.reference_type}</td>
-          <td class="py-3 px-4 text-text-secondary">${l.description || '-'}</td>
+          <td class="py-3 px-4 font-semibold tabular-nums">${fmtVND(l.balance_after)}</td>
+          <td class="py-3 px-4 font-mono font-bold text-text-primary">${escapeHtml(l.reference_id || l.reference_type)}</td>
+          <td class="py-3 px-4 text-text-secondary">${l.description ? dbSpan(l.description) : '-'}</td>
         </tr>
       `).join('');
 
       tbody1.innerHTML = html;
       tbody2.innerHTML = html;
+      WebTranslator.flushDom(tbody1);
+      WebTranslator.flushDom(tbody2);
     }
   </script>
 </body>

@@ -5,11 +5,13 @@ import { Colors, Radius, Spacing, Shadows } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { SafeContainer } from '../common/SafeContainer';
 import { Header } from '../common/Header';
+import { TranslatedText } from '../common/TranslatedText';
 import { Api } from '../../services/api';
+import { formatCurrency, getDateLocale } from '../../services/translator';
 import { Transaction } from '../../types';
 
 export const CashierDashboardScreen: React.FC = () => {
-  const { t, navigateTo } = useApp();
+  const { t, language, navigateTo } = useApp();
 
   const [refreshing, setRefreshing] = useState(false);
   const [todayTransactions, setTodayTransactions] = useState<Transaction[]>([]);
@@ -38,7 +40,8 @@ export const CashierDashboardScreen: React.FC = () => {
     setRefreshing(false);
   };
 
-  const formatVND = (num: number) => `${Number(num).toLocaleString('vi-VN')} đ`;
+  const dateLocale = getDateLocale(language);
+  const formatVND = (num: number) => formatCurrency(num, language);
 
   return (
     <SafeContainer edges={['top', 'left', 'right']}>
@@ -60,7 +63,7 @@ export const CashierDashboardScreen: React.FC = () => {
             </View>
             <View style={styles.scanHeroTextCol}>
               <Text style={styles.scanHeroTitle}>{t.createIntentBtn}</Text>
-              <Text style={styles.scanHeroSub}>Tạo yêu cầu thanh toán tại quầy</Text>
+              <Text style={styles.scanHeroSub}>{t.createIntentSub}</Text>
             </View>
           </View>
           <Ionicons name="chevron-forward" size={20} color={Colors.primaryContainer} />
@@ -84,18 +87,18 @@ export const CashierDashboardScreen: React.FC = () => {
         {/* Stitch A01 Today KPI 2x2 Grid */}
         <View style={styles.sectionBlock}>
           <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitle}>Hôm nay</Text>
-            <Text style={styles.timeMeta}>Cập nhật trực tiếp</Text>
+            <Text style={styles.sectionTitle}>{t.todayHeading}</Text>
+            <Text style={styles.timeMeta}>{t.liveUpdatedMeta}</Text>
           </View>
 
           <View style={styles.kpiGrid}>
             <View style={styles.kpiRow}>
               <View style={styles.kpiCard}>
-                <Text style={styles.kpiLabel}>Giao dịch thành công</Text>
+                <Text style={styles.kpiLabel}>{t.kpiSuccessTx}</Text>
                 <Text style={styles.kpiValue}>{txCount}</Text>
               </View>
               <View style={styles.kpiCard}>
-                <Text style={styles.kpiLabel}>Tổng thanh toán</Text>
+                <Text style={styles.kpiLabel}>{t.kpiTotalPayment}</Text>
                 <Text style={[styles.kpiValue, { color: Colors.primary }]}>
                   {formatVND(totalRevenue)}
                 </Text>
@@ -104,11 +107,11 @@ export const CashierDashboardScreen: React.FC = () => {
 
             <View style={styles.kpiRow}>
               <View style={styles.kpiCard}>
-                <Text style={styles.kpiLabel}>Phí nền tảng (5%)</Text>
+                <Text style={styles.kpiLabel}>{t.feeRate}</Text>
                 <Text style={styles.kpiValue}>{formatVND(platformFee)}</Text>
               </View>
               <View style={styles.kpiCard}>
-                <Text style={styles.kpiLabel}>Thực nhận ước tính</Text>
+                <Text style={styles.kpiLabel}>{t.estNetPayout}</Text>
                 <Text style={[styles.kpiValue, { color: Colors.success }]}>
                   {formatVND(estNetPayout)}
                 </Text>
@@ -120,8 +123,8 @@ export const CashierDashboardScreen: React.FC = () => {
         {/* Stitch A01 Today Transaction Feed */}
         <View style={styles.sectionBlock}>
           <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitle}>Giao dịch mới nhất</Text>
-            <Text style={styles.seeAllLink}>{todayTransactions.length} GD</Text>
+            <Text style={styles.sectionTitle}>{t.latestTxHeading}</Text>
+            <Text style={styles.seeAllLink}>{todayTransactions.length} {t.txCountShort}</Text>
           </View>
 
           <View style={styles.txGroupCard}>
@@ -131,17 +134,20 @@ export const CashierDashboardScreen: React.FC = () => {
                 style={[styles.txRow, idx < todayTransactions.length - 1 && styles.txRowDivider]}
               >
                 <View style={styles.txLeft}>
-                  <Text style={styles.txTitle} numberOfLines={1}>
-                    {tx.description}
-                  </Text>
+                  <TranslatedText
+                    text={tx.description}
+                    translations={tx.descriptionTranslations}
+                    style={styles.txTitle}
+                    numberOfLines={1}
+                  />
                   <Text style={styles.txMeta}>
-                    {new Date(tx.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} · {tx.code}
+                    {new Date(tx.createdAt).toLocaleTimeString(dateLocale, { hour: '2-digit', minute: '2-digit' })} · {tx.code}
                   </Text>
                 </View>
                 <View style={styles.txRight}>
                   <Text style={styles.txAmount}>{formatVND(tx.amount)}</Text>
                   <View style={styles.txBadge}>
-                    <Text style={styles.txBadgeText}>Đã thanh toán</Text>
+                    <Text style={styles.txBadgeText}>{t.statusPaid}</Text>
                   </View>
                 </View>
               </View>

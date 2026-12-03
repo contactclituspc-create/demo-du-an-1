@@ -19,6 +19,13 @@ export type ActiveScreen =
   | 'AUTH_LOGIN'
   | 'AUTH_REGISTER';
 
+export interface TranslationsMap {
+  vi?: string;
+  en?: string;
+  zh?: string;
+  [key: string]: string | undefined;
+}
+
 export interface User {
   id: string;
   phone?: string;
@@ -28,7 +35,9 @@ export interface User {
   preferredLocale?: Language;
   status: 'ACTIVE' | 'LOCKED' | 'PENDING';
   merchantName?: string;
+  merchantTranslations?: TranslationsMap;
   branchName?: string;
+  branchTranslations?: TranslationsMap;
   createdAt?: string;
 }
 
@@ -56,7 +65,9 @@ export interface Branch {
   id: string;
   merchantId: string;
   name: string;
+  translations?: TranslationsMap;
   address: string;
+  addressTranslations?: TranslationsMap;
   phone?: string;
   counterQrToken?: string;
 }
@@ -64,10 +75,13 @@ export interface Branch {
 export interface Merchant {
   id: string;
   name: string;
+  translations?: TranslationsMap;
   categoryId: string;
   categoryCode?: string;
   categoryName?: string;
+  categoryTranslations?: TranslationsMap;
   address: string;
+  addressTranslations?: TranslationsMap;
   coverImage?: string;
   phone?: string;
   branches?: Branch[];
@@ -87,7 +101,9 @@ export interface PaymentIntent {
   status: 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'EXPIRED';
   expiresAt: string;
   branchName?: string;
+  branchTranslations?: TranslationsMap;
   merchantName?: string;
+  merchantTranslations?: TranslationsMap;
   tableName?: string;
   paymentMethod?: string;
   createdAt?: string;
@@ -100,8 +116,11 @@ export interface Transaction {
   amount: number;
   promotionalAmount?: number;
   description: string;
+  descriptionTranslations?: TranslationsMap;
   merchantName?: string;
+  merchantTranslations?: TranslationsMap;
   branchName?: string;
+  branchTranslations?: TranslationsMap;
   status: 'SUCCESS' | 'PENDING' | 'FAILED';
   createdAt: string;
 }

@@ -8,9 +8,10 @@ import { Header } from '../common/Header';
 import { Button } from '../common/Button';
 import { PinModal } from '../common/PinModal';
 import { Api } from '../../services/api';
+import { useTranslatedText, formatCurrency, translateErrorMessage } from '../../services/translator';
 
 export const MemberPaymentReviewModal: React.FC = () => {
-  const { wallet, t, goBack, navigateTo, navigationParams, updateBalance, showToast } = useApp();
+  const { wallet, t, language, goBack, navigateTo, navigationParams, updateBalance, showToast } = useApp();
 
   const [isPinModalVisible, setIsPinModalVisible] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -22,10 +23,23 @@ export const MemberPaymentReviewModal: React.FC = () => {
   const balanceAfter = Math.max(0, currentBalance - finalPayable);
 
   const merchantName = navigationParams?.merchantName || 'Nhà Hàng Hoàng Yến Cuisine';
+  const merchantTranslations =
+    navigationParams?.merchantTranslations ||
+    (!navigationParams?.merchantName
+      ? { vi: 'Nhà Hàng Hoàng Yến Cuisine', en: 'Hoang Yen Cuisine Restaurant', zh: '黄燕特色美食餐厅' }
+      : undefined);
   const branchName = navigationParams?.branchName || 'Chi nhánh Quận 1';
+  const branchTranslations =
+    navigationParams?.branchTranslations ||
+    (!navigationParams?.branchName
+      ? { vi: 'Chi nhánh Quận 1', en: 'District 1 Branch', zh: '第1郡分店' }
+      : undefined);
   const branchId = navigationParams?.branchId || 'b1';
 
-  const formatVND = (num: number) => `${Number(num).toLocaleString('vi-VN')} đ`;
+  const translatedMerchantName = useTranslatedText(merchantName, language, merchantTranslations);
+  const translatedBranchName = useTranslatedText(branchName, language, branchTranslations);
+
+  const formatVND = (num: number) => formatCurrency(num, language);
 
   const handleAuthorizeWithPin = (pin: string) => {
     setIsPinModalVisible(false);
@@ -39,14 +53,17 @@ export const MemberPaymentReviewModal: React.FC = () => {
         navigateTo('B12_RECEIPT', {
           transaction: res.transaction,
           merchantName,
+          merchantTranslations,
           branchName,
+          branchTranslations,
           originalAmount,
           discountAmount,
           finalPayable,
           balanceAfter,
         });
       } catch (err: any) {
-        showToast(err.message || 'Thanh toán thất bại', 'error');
+        const msg = await translateErrorMessage(err, language, t.payFailedToast);
+        showToast(msg, 'error');
       } finally {
         setIsProcessing(false);
       }
@@ -55,7 +72,7 @@ export const MemberPaymentReviewModal: React.FC = () => {
 
   return (
     <SafeContainer>
-      <Header title="Xác nhận thanh toán" showBack onBack={goBack} />
+      <Header title={t.confirmPayTitle} showBack onBack={goBack} />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -67,18 +84,18 @@ export const MemberPaymentReviewModal: React.FC = () => {
             <Ionicons name="restaurant-outline" size={24} color={Colors.primary} />
           </View>
           <View style={styles.venueInfo}>
-            <Text style={styles.merchantTitle}>{merchantName}</Text>
-            <Text style={styles.branchSub}>{branchName}</Text>
+            <Text style={styles.merchantTitle}>{translatedMerchantName}</Text>
+            <Text style={styles.branchSub}>{translatedBranchName}</Text>
           </View>
           <View style={styles.heroAmountWrap}>
-            <Text style={styles.heroAmountLabel}>Số tiền thanh toán</Text>
+            <Text style={styles.heroAmountLabel}>{t.payAmountLabel}</Text>
             <Text style={styles.heroAmountValue}>{formatVND(finalPayable)}</Text>
           </View>
         </View>
 
         {/* Financial Breakdown */}
         <View style={styles.sectionCard}>
-          <Text style={styles.cardTitle}>Chi tiết giao dịch</Text>
+          <Text style={styles.cardTitle}>{t.txDetailsTitle}</Text>
 
           <View style={styles.row}>
             <Text style={styles.label}>{t.originalBill}</Text>
@@ -101,7 +118,7 @@ export const MemberPaymentReviewModal: React.FC = () => {
         {/* Wallet Balance Impact */}
         <View style={styles.sectionCard}>
           <View style={styles.row}>
-            <Text style={styles.label}>Số dư khả dụng</Text>
+            <Text style={styles.label}>{t.availableBalanceLabel}</Text>
             <Text style={styles.val}>{formatVND(currentBalance)}</Text>
           </View>
           <View style={styles.row}>
@@ -116,7 +133,7 @@ export const MemberPaymentReviewModal: React.FC = () => {
         <View style={styles.infoNote}>
           <Ionicons name="information-circle-outline" size={20} color={Colors.primary} />
           <Text style={styles.infoNoteText}>
-            Kiểm tra tên cơ sở và số tiền trước khi xác nhận. Giao dịch yêu cầu xác thực bằng mã PIN 6 chữ số.
+            {t.confirmPayInfoNote}
           </Text>
         </View>
       </ScrollView>
@@ -132,7 +149,7 @@ export const MemberPaymentReviewModal: React.FC = () => {
           icon={<Ionicons name="lock-closed-outline" size={18} color={Colors.onPrimary} />}
         />
         <Button
-          title="Huỷ giao dịch"
+          title={t.cancelTxBtn}
           onPress={goBack}
           variant="ghost"
           size="md"
@@ -144,7 +161,7 @@ export const MemberPaymentReviewModal: React.FC = () => {
         onClose={() => setIsPinModalVisible(false)}
         onSuccess={handleAuthorizeWithPin}
         title={t.pinModalTitle}
-        description={`Xác nhận thanh toán ${formatVND(finalPayable)}`}
+        description={`${t.confirmPayPinDescPrefix} ${formatVND(finalPayable)}`}
       />
     </SafeContainer>
   );

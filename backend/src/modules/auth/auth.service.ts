@@ -154,7 +154,7 @@ export class AuthService {
 
     // Fetch user roles with merchant/branch details
     const roleAssignments = await this.db.query(
-      `SELECT ra.role, ra.merchant_id, ra.branch_id, m.name as merchant_name, b.name as branch_name
+      `SELECT ra.role, ra.merchant_id, ra.branch_id, m.name as merchant_name, m.translations as merchant_translations, b.name as branch_name, b.translations as branch_translations
        FROM role_assignments ra
        LEFT JOIN merchants m ON ra.merchant_id = m.id
        LEFT JOIN branches b ON ra.branch_id = b.id
@@ -189,7 +189,9 @@ export class AuthService {
       user: {
         ...user,
         merchant_name: defaultAssignment.merchant_name || null,
+        merchant_translations: defaultAssignment.merchant_translations || null,
         branch_name: defaultAssignment.branch_name || null,
+        branch_translations: defaultAssignment.branch_translations || null,
       },
       wallet,
       roles,
@@ -204,7 +206,7 @@ export class AuthService {
     }
 
     const roleAssignments = await this.db.query(
-      `SELECT ra.id, ra.role, ra.merchant_id, ra.branch_id, m.name as merchant_name, b.name as branch_name 
+      `SELECT ra.id, ra.role, ra.merchant_id, ra.branch_id, m.name as merchant_name, m.translations as merchant_translations, b.name as branch_name, b.translations as branch_translations 
        FROM role_assignments ra
        LEFT JOIN merchants m ON ra.merchant_id = m.id
        LEFT JOIN branches b ON ra.branch_id = b.id
@@ -220,7 +222,9 @@ export class AuthService {
       user: {
         ...user,
         merchant_name: primaryAssignment?.merchant_name || null,
+        merchant_translations: primaryAssignment?.merchant_translations || null,
         branch_name: primaryAssignment?.branch_name || null,
+        branch_translations: primaryAssignment?.branch_translations || null,
       },
       wallet: wallet || { balance: 0, promotional_balance: 0, status: 'ACTIVE' },
       roles,
@@ -342,19 +346,23 @@ export class AuthService {
     let merchantId: string | null = null;
     let branchId: string | null = null;
     let merchantName: string | null = null;
+    let merchantTranslations: any = null;
     let branchName: string | null = null;
+    let branchTranslations: any = null;
 
     if (fixedRole) {
       const merchant =
-        (await this.db.queryOne(`SELECT id, name FROM merchants WHERE name LIKE '%Kingdom%' LIMIT 1`)) ||
-        (await this.db.queryOne(`SELECT id, name FROM merchants LIMIT 1`));
+        (await this.db.queryOne(`SELECT id, name, translations FROM merchants WHERE name LIKE '%Kingdom%' LIMIT 1`)) ||
+        (await this.db.queryOne(`SELECT id, name, translations FROM merchants LIMIT 1`));
       const branch = merchant
-        ? await this.db.queryOne(`SELECT id, name FROM branches WHERE merchant_id = $1 LIMIT 1`, [merchant.id])
+        ? await this.db.queryOne(`SELECT id, name, translations FROM branches WHERE merchant_id = $1 LIMIT 1`, [merchant.id])
         : null;
       merchantId = merchant?.id || null;
       branchId = branch?.id || null;
       merchantName = merchant?.name || null;
+      merchantTranslations = merchant?.translations || null;
       branchName = branch?.name || null;
+      branchTranslations = branch?.translations || null;
     }
 
     await this.db.execute(
@@ -393,7 +401,9 @@ export class AuthService {
       user: {
         ...user,
         merchant_name: merchantName,
+        merchant_translations: merchantTranslations,
         branch_name: branchName,
+        branch_translations: branchTranslations,
       },
       wallet,
       roles,
@@ -464,7 +474,7 @@ export class AuthService {
     await this.ensureEmailPolicyRole(user.id, cleanEmail);
 
     const roleAssignments = await this.db.query(
-      `SELECT ra.role, ra.merchant_id, ra.branch_id, m.name as merchant_name, b.name as branch_name
+      `SELECT ra.role, ra.merchant_id, ra.branch_id, m.name as merchant_name, m.translations as merchant_translations, b.name as branch_name, b.translations as branch_translations
        FROM role_assignments ra
        LEFT JOIN merchants m ON ra.merchant_id = m.id
        LEFT JOIN branches b ON ra.branch_id = b.id
@@ -491,7 +501,13 @@ export class AuthService {
 
     return {
       token,
-      user: { ...user, merchant_name: defaultAssignment.merchant_name || null, branch_name: defaultAssignment.branch_name || null },
+      user: {
+        ...user,
+        merchant_name: defaultAssignment.merchant_name || null,
+        merchant_translations: defaultAssignment.merchant_translations || null,
+        branch_name: defaultAssignment.branch_name || null,
+        branch_translations: defaultAssignment.branch_translations || null,
+      },
       wallet: wallet || { balance: 0, promotional_balance: 0, status: 'ACTIVE' },
       roles,
       activeRole,
@@ -506,6 +522,8 @@ export class AuthService {
     merchantId?: string | null;
     branchId?: string | null;
     merchantName?: string | null;
+    merchantTranslations?: any;
+    branchTranslations?: any;
   }> {
     const cleanEmail = params.email.trim().toLowerCase();
     const cred = (params.otpOrPassword || '').trim();
@@ -517,7 +535,7 @@ export class AuthService {
 
     // Lấy tất cả role assignments
     const allAssignments = await this.db.query(
-      `SELECT ra.role, ra.merchant_id, ra.branch_id, m.name as merchant_name, b.name as branch_name
+      `SELECT ra.role, ra.merchant_id, ra.branch_id, m.name as merchant_name, m.translations as merchant_translations, b.name as branch_name, b.translations as branch_translations
        FROM role_assignments ra
        LEFT JOIN merchants m ON ra.merchant_id = m.id
        LEFT JOIN branches b ON ra.branch_id = b.id
@@ -576,6 +594,8 @@ export class AuthService {
       merchantId: primaryAssignment?.merchant_id || null,
       branchId: primaryAssignment?.branch_id || null,
       merchantName: primaryAssignment?.merchant_name || null,
+      merchantTranslations: primaryAssignment?.merchant_translations || null,
+      branchTranslations: primaryAssignment?.branch_translations || null,
     };
   }
 }

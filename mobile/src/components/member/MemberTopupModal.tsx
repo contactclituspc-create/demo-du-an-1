@@ -9,11 +9,13 @@ import { Header } from '../common/Header';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { QRCodeView } from '../common/QRCodeView';
+import { TranslatedText } from '../common/TranslatedText';
 import { Api } from '../../services/api';
+import { formatCurrency, translateErrorMessage } from '../../services/translator';
 import { TopupPackage } from '../../types';
 
 export const MemberTopupModal: React.FC = () => {
-  const { wallet, t, goBack, updateBalance, showToast } = useApp();
+  const { wallet, t, language, goBack, updateBalance, showToast } = useApp();
 
   const [packages, setPackages] = useState<TopupPackage[]>([]);
   const [selectedPkgId, setSelectedPkgId] = useState<string>('pkg-2');
@@ -40,7 +42,7 @@ export const MemberTopupModal: React.FC = () => {
     })();
   }, []);
 
-  const formatVND = (num: number) => `${Number(num || 0).toLocaleString('vi-VN')} đ`;
+  const formatVND = (num: number) => formatCurrency(num, language);
 
   const getSelectedAmount = (): number => {
     if (customAmountStr.trim()) {
@@ -54,7 +56,7 @@ export const MemberTopupModal: React.FC = () => {
   const handleCreateOrder = async () => {
     const amount = getSelectedAmount();
     if (amount < 50000) {
-      showToast('Số tiền nạp tối thiểu là 50.000 đ', 'error');
+      showToast(t.minTopupError, 'error');
       return;
     }
 
@@ -65,14 +67,15 @@ export const MemberTopupModal: React.FC = () => {
       setIsQrModalVisible(true);
       setIsListening(true);
     } catch (err: any) {
-      showToast(err.message || 'Lỗi tạo lệnh nạp tiền', 'error');
+      const msg = await translateErrorMessage(err, language, t.createTopupError);
+      showToast(msg, 'error');
     } finally {
       setIsLoadingOrder(false);
     }
   };
 
   const handleCopy = (text: string, label: string) => {
-    showToast(`Đã sao chép ${label}: ${text}`, 'success');
+    showToast(`${t.copiedPrefix} ${label}: ${text}`, 'success');
   };
 
   const handleSimulateSuccess = () => {
@@ -88,7 +91,7 @@ export const MemberTopupModal: React.FC = () => {
     setIsQrModalVisible(false);
     setIsListening(false);
     showToast(
-      `Nạp thành công +${formatVND(orderDetails.amount)}! Thưởng thêm +${formatVND(bonus)}.`,
+      `${t.topupSuccessPrefix} +${formatVND(orderDetails.amount)}! ${t.bonusAddedPrefix} +${formatVND(bonus)}.`,
       'success'
     );
     goBack();
@@ -110,7 +113,7 @@ export const MemberTopupModal: React.FC = () => {
               <Ionicons name="wallet-outline" size={20} color={Colors.primary} />
             </View>
             <View>
-              <Text style={styles.balanceHint}>Số dư khả dụng hiện tại</Text>
+              <Text style={styles.balanceHint}>{t.currentBalanceHint}</Text>
               <Text style={styles.balanceValue}>{formatVND(wallet?.balance ?? 2450000)}</Text>
             </View>
           </View>
@@ -139,12 +142,14 @@ export const MemberTopupModal: React.FC = () => {
                 >
                   <View style={styles.pkgLeftCol}>
                     <View style={styles.pkgNameRow}>
-                      <Text style={[styles.pkgName, isSelected && styles.pkgNameSelected]}>
-                        {pkg.name}
-                      </Text>
+                      <TranslatedText
+                        text={pkg.name}
+                        translations={pkg.translations}
+                        style={[styles.pkgName, isSelected && styles.pkgNameSelected]}
+                      />
                       {isPopular && (
                         <View style={styles.popularPill}>
-                          <Text style={styles.popularPillText}>Phổ biến</Text>
+                          <Text style={styles.popularPillText}>{t.popularBadge}</Text>
                         </View>
                       )}
                     </View>
@@ -153,8 +158,8 @@ export const MemberTopupModal: React.FC = () => {
                     </Text>
                     <Text style={styles.pkgSubText}>
                       {pkg.bonusAmount > 0
-                        ? `${t.bonusText}: +${formatVND(pkg.bonusAmount)} · Tổng: ${formatVND(totalCredit)}`
-                        : `Tổng giá trị sử dụng: ${formatVND(pkg.amount)}`}
+                        ? `${t.bonusText}: +${formatVND(pkg.bonusAmount)} · ${t.totalLabel}: ${formatVND(totalCredit)}`
+                        : `${t.totalCreditLabel}: ${formatVND(pkg.amount)}`}
                     </Text>
                   </View>
 
@@ -187,7 +192,7 @@ export const MemberTopupModal: React.FC = () => {
         <View style={styles.securityNote}>
           <Ionicons name="shield-checkmark-outline" size={20} color={Colors.primary} />
           <Text style={styles.securityNoteText}>
-            Tiền ưu đãi được hạch toán tách biệt với số dư tiền nạp. Số dư ví chỉ được cập nhật sau khi cổng SePay xác nhận thành công.
+            {t.topupSecurityNote}
           </Text>
         </View>
       </ScrollView>
@@ -195,7 +200,7 @@ export const MemberTopupModal: React.FC = () => {
       {/* Sticky Bottom CTA Footer (Stitch B02) */}
       <View style={styles.stickyFooter}>
         <Button
-          title={`Tiếp tục thanh toán · ${formatVND(getSelectedAmount())}`}
+          title={`${t.continuePayPrefix} · ${formatVND(getSelectedAmount())}`}
           onPress={handleCreateOrder}
           loading={isLoadingOrder}
           variant="primary"
@@ -233,7 +238,7 @@ export const MemberTopupModal: React.FC = () => {
                 <View style={styles.detailsCard}>
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>{t.bankName}</Text>
-                    <Text style={styles.detailValBold}>{Config.SEPAY_BANK.BANK_NAME}</Text>
+                    <Text style={styles.detailValBold}>{t.bankDisplayName}</Text>
                   </View>
 
                   <View style={styles.detailRow}>

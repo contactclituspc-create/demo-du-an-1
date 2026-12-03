@@ -1,6 +1,19 @@
 import { Config } from '../constants/config';
 import { Storage } from './storage';
-import { User, Wallet, UserRole, TopupPackage, PaymentIntent, Transaction, Merchant, Branch } from '../types';
+import { User, Wallet, UserRole, TopupPackage, PaymentIntent, Transaction, Merchant, Branch, TranslationsMap } from '../types';
+
+function parseTranslations(raw: any): TranslationsMap | undefined {
+  if (!raw) return undefined;
+  if (typeof raw === 'object') return raw as TranslationsMap;
+  if (typeof raw === 'string') {
+    try {
+      return JSON.parse(raw) as TranslationsMap;
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
 
 let cachedToken: string | null = null;
 
@@ -35,7 +48,7 @@ function normalizeUser(raw: any): User {
   if (!raw) {
     return {
       id: 'user-demo-1',
-      fullName: 'Hội viên VIP',
+      fullName: 'VIP Member',
       email: 'member@demo.vn',
       status: 'ACTIVE',
     };
@@ -44,12 +57,14 @@ function normalizeUser(raw: any): User {
     id: raw.id,
     phone: raw.phone || undefined,
     email: raw.email || '',
-    fullName: raw.fullName || raw.full_name || raw.email?.split('@')?.[0] || 'Hội viên',
+    fullName: raw.fullName || raw.full_name || raw.email?.split('@')?.[0] || 'Member',
     avatarUrl: raw.avatarUrl || raw.avatar_url || undefined,
     preferredLocale: raw.preferredLocale || raw.preferred_locale || 'vi',
     status: raw.status || 'ACTIVE',
     merchantName: raw.merchantName || raw.merchant_name || undefined,
+    merchantTranslations: parseTranslations(raw.merchantTranslations || raw.merchant_translations),
     branchName: raw.branchName || raw.branch_name || undefined,
+    branchTranslations: parseTranslations(raw.branchTranslations || raw.branch_translations),
     createdAt: raw.createdAt || raw.created_at || undefined,
   };
 }
@@ -78,7 +93,9 @@ function normalizeBranch(raw: any): Branch {
     id: raw.id,
     merchantId: raw.merchantId || raw.merchant_id || '',
     name: raw.name || '',
+    translations: parseTranslations(raw.translations || raw.branch_translations),
     address: raw.address || '',
+    addressTranslations: parseTranslations(raw.addressTranslations || raw.address_translations || raw.branch_address_translations),
     phone: raw.phone || undefined,
     counterQrToken: raw.counterQrToken || raw.counter_qr_token || undefined,
   };
@@ -89,10 +106,13 @@ function normalizeMerchant(raw: any): Merchant {
   return {
     id: raw.id,
     name: raw.name || '',
+    translations: parseTranslations(raw.translations),
     categoryId: raw.categoryId || raw.category_id || '',
     categoryCode: raw.categoryCode || raw.category_code || undefined,
     categoryName: raw.categoryName || raw.category_name || undefined,
+    categoryTranslations: parseTranslations(raw.categoryTranslations || raw.category_translations),
     address: raw.address || '',
+    addressTranslations: parseTranslations(raw.addressTranslations || raw.address_translations),
     coverImage: raw.coverImage || raw.cover_image || undefined,
     phone: raw.phone || undefined,
     branches: rawBranches.map(normalizeBranch),
@@ -100,21 +120,64 @@ function normalizeMerchant(raw: any): Merchant {
 }
 
 function normalizePackage(raw: any): TopupPackage {
-  let translations = raw.translations;
-  if (typeof translations === 'string') {
-    try {
-      translations = JSON.parse(translations);
-    } catch {
-      translations = undefined;
-    }
-  }
   return {
     id: raw.id,
     name: raw.name || '',
     amount: Number(raw.amount ?? 0),
     bonusAmount: Number(raw.bonusAmount ?? raw.bonus_amount ?? 0),
-    translations,
+    translations: parseTranslations(raw.translations),
   };
+}
+
+function buildDescriptionTranslations(
+  description: string,
+  merchantName?: string,
+  merchantTranslations?: TranslationsMap,
+  branchName?: string,
+  branchTranslations?: TranslationsMap
+): TranslationsMap | undefined {
+  if (!description) return undefined;
+  const clean = description.trim();
+  if (!merchantTranslations && !branchTranslations) return undefined;
+
+  const payAt = clean.match(/^Thanh toán tại\s+(.+?)(?:\s*\[Mã:\s*([^\]]+)\])?$/i);
+  if (payAt) {
+    const venueRaw = payAt[1].trim();
+    const code = payAt[2]?.trim();
+    const venueMap =
+      branchName && venueRaw.toLowerCase() === branchName.toLowerCase()
+        ? branchTranslations
+        : merchantTranslations;
+    if (venueMap?.en || venueMap?.zh) {
+      const enVenue = venueMap.en || venueRaw;
+      const zhVenue = venueMap.zh || venueRaw;
+      return {
+        vi: clean,
+        en: code ? `Payment at ${enVenue} [Code: ${code}]` : `Payment at ${enVenue}`,
+        zh: code ? `在 ${zhVenue} 付款 [编号: ${code}]` : `在 ${zhVenue} 付款`,
+      };
+    }
+  }
+
+  const billMatch = clean.match(/^Thanh toán h[oó]a đơn\s*\[([^\]]+)\](?:\s*-\s*Mã GD:\s*(.+))?$/i);
+  if (billMatch) {
+    const venueRaw = billMatch[1].trim();
+    const code = billMatch[2]?.trim();
+    const venueMap =
+      branchName && venueRaw.toLowerCase() === branchName.toLowerCase()
+        ? branchTranslations
+        : merchantTranslations;
+    if (venueMap?.en || venueMap?.zh) {
+      const enVenue = venueMap.en || venueRaw;
+      const zhVenue = venueMap.zh || venueRaw;
+      return {
+        vi: clean,
+        en: code ? `Bill payment [${enVenue}] - Tx ID: ${code}` : `Bill payment [${enVenue}]`,
+        zh: code ? `账单支付 [${zhVenue}] - 交易编号: ${code}` : `账单支付 [${zhVenue}]`,
+      };
+    }
+  }
+  return undefined;
 }
 
 function normalizeTransaction(raw: any): Transaction {
@@ -127,7 +190,12 @@ function normalizeTransaction(raw: any): Transaction {
       : 'PENDING';
 
   const merchantName = raw.merchantName || raw.merchant_name || undefined;
+  const merchantTranslations = parseTranslations(raw.merchantTranslations || raw.merchant_translations);
   const branchName = raw.branchName || raw.branch_name || undefined;
+  const branchTranslations = parseTranslations(raw.branchTranslations || raw.branch_translations);
+  const description =
+    raw.description ||
+    (merchantName ? `Thanh toán tại ${merchantName}` : branchName ? `Thanh toán tại ${branchName}` : 'Giao dịch ví hội viên');
 
   return {
     id: raw.id || `tx-${Date.now()}`,
@@ -135,11 +203,14 @@ function normalizeTransaction(raw: any): Transaction {
     type: (raw.type || 'PAYMENT') as Transaction['type'],
     amount: Number(raw.amount ?? raw.payable_amount ?? raw.gross_amount ?? 0),
     promotionalAmount: Number(raw.promotionalAmount ?? raw.promotional_amount ?? raw.member_discount ?? 0),
-    description:
-      raw.description ||
-      (merchantName ? `Thanh toán tại ${merchantName}` : branchName ? `Thanh toán tại ${branchName}` : 'Giao dịch ví hội viên'),
+    description,
+    descriptionTranslations:
+      parseTranslations(raw.descriptionTranslations || raw.description_translations) ||
+      buildDescriptionTranslations(description, merchantName, merchantTranslations, branchName, branchTranslations),
     merchantName,
+    merchantTranslations,
     branchName,
+    branchTranslations,
     status: mappedStatus,
     createdAt: raw.createdAt || raw.created_at || new Date().toISOString(),
   };
@@ -160,7 +231,9 @@ function normalizePaymentIntent(raw: any): PaymentIntent {
     status: raw.status || 'PENDING',
     expiresAt: raw.expiresAt || raw.expires_at || new Date(Date.now() + 120000).toISOString(),
     branchName: raw.branchName || raw.branch_name || undefined,
+    branchTranslations: parseTranslations(raw.branchTranslations || raw.branch_translations),
     merchantName: raw.merchantName || raw.merchant_name || undefined,
+    merchantTranslations: parseTranslations(raw.merchantTranslations || raw.merchant_translations),
     tableName: raw.tableName || raw.table_name || undefined,
     paymentMethod: raw.paymentMethod || raw.payment_method || undefined,
     createdAt: raw.createdAt || raw.created_at || undefined,
@@ -384,10 +457,34 @@ export const Api = {
       // Fallback below
     }
     return [
-      { id: 'pkg-1', name: 'Gói Khởi Động', amount: 500000, bonusAmount: 25000 },
-      { id: 'pkg-2', name: 'Gói Tiêu Chuẩn', amount: 1000000, bonusAmount: 60000 },
-      { id: 'pkg-3', name: 'Gói VIP Vàng', amount: 2000000, bonusAmount: 150000 },
-      { id: 'pkg-4', name: 'Gói VIP Kim Cương', amount: 5000000, bonusAmount: 500000 },
+      {
+        id: 'pkg-1',
+        name: 'Gói Khởi Động',
+        amount: 500000,
+        bonusAmount: 25000,
+        translations: { vi: 'Gói Khởi Động', en: 'Starter Pack', zh: '新手体验包' },
+      },
+      {
+        id: 'pkg-2',
+        name: 'Gói Tiêu Chuẩn',
+        amount: 1000000,
+        bonusAmount: 60000,
+        translations: { vi: 'Gói Tiêu Chuẩn', en: 'Standard Pack', zh: '标准充值包' },
+      },
+      {
+        id: 'pkg-3',
+        name: 'Gói VIP Vàng',
+        amount: 2000000,
+        bonusAmount: 150000,
+        translations: { vi: 'Gói VIP Vàng', en: 'VIP Gold Pack', zh: '黄金VIP充值包' },
+      },
+      {
+        id: 'pkg-4',
+        name: 'Gói VIP Kim Cương',
+        amount: 5000000,
+        bonusAmount: 500000,
+        translations: { vi: 'Gói VIP Kim Cương', en: 'VIP Diamond Pack', zh: '钻石尊享充值包' },
+      },
     ];
   },
 
@@ -464,7 +561,9 @@ export const Api = {
         promotionalAmount: amount * 0.1,
         description: 'Thanh toán trực tiếp tại quầy',
         merchantName: 'Kingdom KTV Luxury',
+        merchantTranslations: { vi: 'Kingdom KTV Luxury', en: 'Kingdom Luxury KTV Club', zh: '王国豪华KTV娱乐会所' },
         branchName: 'Chi nhánh Quận 1',
+        branchTranslations: { vi: 'Chi nhánh Quận 1', en: 'District 1 Branch', zh: '第1郡分店' },
         status: 'SUCCESS' as const,
         createdAt: new Date().toISOString(),
       },
@@ -544,7 +643,9 @@ export const Api = {
         promotionalAmount: 85000,
         description: 'Thanh toán hoá đơn dịch vụ',
         merchantName: 'Kingdom KTV Luxury',
+        merchantTranslations: { vi: 'Kingdom KTV Luxury', en: 'Kingdom Luxury KTV Club', zh: '王国豪华KTV娱乐会所' },
         branchName: 'Chi nhánh Trung Tâm',
+        branchTranslations: { vi: 'Chi nhánh Trung Tâm', en: 'Central Branch', zh: '中心分店' },
         status: 'SUCCESS' as const,
         createdAt: new Date().toISOString(),
       },
@@ -572,7 +673,9 @@ export const Api = {
         promotionalAmount: 85000,
         description: 'Thanh toán tiệc tối phòng VIP 02',
         merchantName: 'Nhà Hàng Hoàng Yến Cuisine',
+        merchantTranslations: { vi: 'Nhà Hàng Hoàng Yến Cuisine', en: 'Hoang Yen Cuisine Restaurant', zh: '黄燕特色美食餐厅' },
         branchName: 'Chi nhánh Quận 1',
+        branchTranslations: { vi: 'Chi nhánh Quận 1', en: 'District 1 Branch', zh: '第1郡分店' },
         status: 'SUCCESS' as const,
         createdAt: '2026-11-30T19:45:00Z',
       },
@@ -593,8 +696,10 @@ export const Api = {
         amount: 450000,
         promotionalAmount: 45000,
         description: 'Dịch vụ Massage bấm huyệt cổ truyền 90p',
-        merchantName: 'An Nam Traditional Spa',
+        merchantName: 'An Nam Traditional Spa & Massage',
+        merchantTranslations: { vi: 'An Nam Traditional Spa & Massage', en: 'An Nam Wellness Spa & Massage', zh: '安南传统养生水疗按摩' },
         branchName: 'Chi nhánh Thảo Điền',
+        branchTranslations: { vi: 'Chi nhánh Thảo Điền', en: 'Thao Dien Branch', zh: '草田分店' },
         status: 'SUCCESS' as const,
         createdAt: '2026-11-28T14:30:00Z',
       },
@@ -656,37 +761,70 @@ export const Api = {
       {
         id: 'm1',
         name: 'Nhà Hàng Hoàng Yến Cuisine',
+        translations: { vi: 'Nhà Hàng Hoàng Yến Cuisine', en: 'Hoang Yen Cuisine Restaurant', zh: '黄燕特色美食餐厅' },
         categoryId: 'cat-restaurant',
         categoryCode: 'RESTAURANT',
+        categoryTranslations: { vi: 'Nhà hàng ẩm thực', en: 'Fine Dining & Restaurant', zh: '餐饮美食' },
         address: '148 Hai Bà Trưng, P. Đa Kao, Quận 1',
+        addressTranslations: { vi: '148 Hai Bà Trưng, P. Đa Kao, Quận 1', en: '148 Hai Ba Trung, Da Kao Ward, District 1', zh: '第1郡多考坊二征夫人路148号' },
         phone: '02838234567',
         coverImage: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80',
         branches: [
-          { id: 'b1', merchantId: 'm1', name: 'Hoàng Yến - Quận 1', address: '148 Hai Bà Trưng, Quận 1', counterQrToken: 'BRANCH_QR:hoang_yen_q1' }
+          {
+            id: 'b1',
+            merchantId: 'm1',
+            name: 'Hoàng Yến - Chi nhánh Quận 1',
+            translations: { vi: 'Hoàng Yến - Chi nhánh Quận 1', en: 'Hoang Yen - District 1 Branch', zh: '黄燕 - 第1郡分店' },
+            address: '148 Hai Bà Trưng, Quận 1',
+            addressTranslations: { vi: '148 Hai Bà Trưng, Quận 1', en: '148 Hai Ba Trung, District 1', zh: '第1郡二征夫人路148号' },
+            counterQrToken: 'BRANCH_QR:hoang_yen_q1',
+          }
         ]
       },
       {
         id: 'm2',
         name: 'Kingdom KTV Luxury',
+        translations: { vi: 'Kingdom KTV Luxury', en: 'Kingdom Luxury KTV Club', zh: '王国豪华KTV娱乐会所' },
         categoryId: 'cat-ktv',
         categoryCode: 'KTV',
+        categoryTranslations: { vi: 'Karaoke & KTV', en: 'Karaoke & KTV Lounge', zh: '量贩KTV娱乐' },
         address: '67 Phạm Viết Chánh, Quận 1',
+        addressTranslations: { vi: '67 Phạm Viết Chánh, Quận 1', en: '67 Pham Viet Chanh, District 1', zh: '第1郡范曰政路67号' },
         phone: '0909999888',
         coverImage: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=600&q=80',
         branches: [
-          { id: 'b2', merchantId: 'm2', name: 'Kingdom KTV - Trung Tâm', address: '67 Phạm Viết Chánh, Quận 1', counterQrToken: 'BRANCH_QR:kingdom_ktv_hbt' }
+          {
+            id: 'b2',
+            merchantId: 'm2',
+            name: 'Kingdom KTV - Chi nhánh Trung Tâm',
+            translations: { vi: 'Kingdom KTV - Chi nhánh Trung Tâm', en: 'Kingdom KTV - Central Branch', zh: '王国KTV - 中心分店' },
+            address: '67 Phạm Viết Chánh, Quận 1',
+            addressTranslations: { vi: '67 Phạm Viết Chánh, Quận 1', en: '67 Pham Viet Chanh, District 1', zh: '第1郡范曰政路67号' },
+            counterQrToken: 'BRANCH_QR:kingdom_ktv_hbt',
+          }
         ]
       },
       {
         id: 'm3',
         name: 'An Nam Traditional Spa & Massage',
+        translations: { vi: 'An Nam Traditional Spa & Massage', en: 'An Nam Wellness Spa & Massage', zh: '安南传统养生水疗按摩' },
         categoryId: 'cat-massage',
         categoryCode: 'MASSAGE',
+        categoryTranslations: { vi: 'Massage & Spa trị liệu', en: 'Traditional Massage & Spa', zh: '养生水疗按摩' },
         address: '26 Thảo Điền, TP. Thủ Đức',
+        addressTranslations: { vi: '26 Thảo Điền, TP. Thủ Đức', en: '26 Thao Dien, Thu Duc City', zh: '守德市草田路26号' },
         phone: '02837442345',
         coverImage: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80',
         branches: [
-          { id: 'b3', merchantId: 'm3', name: 'An Nam Spa - Thảo Điền', address: '26 Thảo Điền, TP. Thủ Đức', counterQrToken: 'BRANCH_QR:annam_spa_td' }
+          {
+            id: 'b3',
+            merchantId: 'm3',
+            name: 'An Nam Spa - Chi nhánh Thảo Điền',
+            translations: { vi: 'An Nam Spa - Chi nhánh Thảo Điền', en: 'An Nam Spa - Thao Dien Branch', zh: '安南水疗 - 草田分店' },
+            address: '26 Thảo Điền, TP. Thủ Đức',
+            addressTranslations: { vi: '26 Thảo Điền, TP. Thủ Đức', en: '26 Thao Dien, Thu Duc City', zh: '守德市草田路26号' },
+            counterQrToken: 'BRANCH_QR:annam_spa_td',
+          }
         ]
       }
     ];

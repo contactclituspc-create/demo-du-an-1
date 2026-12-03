@@ -7,11 +7,12 @@ import { SafeContainer } from './SafeContainer';
 import { Header } from './Header';
 import { Button } from './Button';
 import { Language } from '../../types';
+import { useTranslatedText, formatCurrency } from '../../services/translator';
 
 export const ProfileScreen: React.FC = () => {
-  const { user, wallet, activeRole, language, setLanguage, logout } = useApp();
+  const { user, wallet, activeRole, language, setLanguage, logout, t } = useApp();
 
-  const cleanName = user?.fullName?.replace(/\s*\(.*?\)\s*/g, '').trim() || 'Thành viên';
+  const cleanName = user?.fullName?.replace(/\s*\(.*?\)\s*/g, '').trim() || t.memberFallback;
   const nameParts = cleanName.split(/\s+/);
   const initials =
     nameParts.length === 1
@@ -19,14 +20,25 @@ export const ProfileScreen: React.FC = () => {
       : (nameParts[nameParts.length - 2][0] + nameParts[nameParts.length - 1][0]).toUpperCase();
 
   const getRoleLabel = () => {
-    if (activeRole === 'MERCHANT_OWNER') return 'Chủ cơ sở (Owner)';
-    if (activeRole === 'CASHIER') return 'Nhân viên thu ngân';
-    if (activeRole === 'ADMIN') return 'Quản trị viên';
-    return 'Khách hàng / Hội viên VIP';
+    if (activeRole === 'MERCHANT_OWNER') return t.roleOwnerFull;
+    if (activeRole === 'CASHIER') return t.roleCashierFull;
+    if (activeRole === 'ADMIN') return t.roleAdminFull;
+    return t.roleMemberFull;
   };
 
+  const translatedMerchantName = useTranslatedText(
+    user?.merchantName || 'Kingdom KTV Luxury',
+    language,
+    user?.merchantTranslations
+  );
+  const translatedBranchName = useTranslatedText(
+    user?.branchName || '',
+    language,
+    user?.branchTranslations
+  );
+
   const isStaffOrOwner = activeRole === 'CASHIER' || activeRole === 'MERCHANT_OWNER' || activeRole === 'ADMIN';
-  const formatVND = (num?: number) => `${Number(num || 0).toLocaleString('vi-VN')} đ`;
+  const formatVND = (num?: number) => formatCurrency(num, language);
 
   return (
     <SafeContainer edges={['top', 'left', 'right']}>
@@ -55,10 +67,10 @@ export const ProfileScreen: React.FC = () => {
 
         {/* Personal Details Card */}
         <View style={styles.infoCard}>
-          <Text style={styles.sectionTitle}>Thông tin cá nhân</Text>
+          <Text style={styles.sectionTitle}>{t.personalInfoTitle}</Text>
 
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Họ và tên</Text>
+            <Text style={styles.infoLabel}>{t.fullNameLabel}</Text>
             <Text style={styles.infoValue}>{cleanName}</Text>
           </View>
 
@@ -68,40 +80,40 @@ export const ProfileScreen: React.FC = () => {
           </View>
 
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Số điện thoại</Text>
-            <Text style={[styles.infoValue, styles.tabular]}>{user?.phone || 'Chưa cập nhật'}</Text>
+            <Text style={styles.infoLabel}>{t.phoneLabel}</Text>
+            <Text style={[styles.infoValue, styles.tabular]}>{user?.phone || t.notUpdatedYet}</Text>
           </View>
 
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Trạng thái</Text>
+            <Text style={styles.infoLabel}>{t.statusLabel}</Text>
             <View style={styles.statusBadge}>
-              <Text style={styles.statusText}>Đang hoạt động</Text>
+              <Text style={styles.statusText}>{t.statusActive}</Text>
             </View>
           </View>
 
           {isStaffOrOwner ? (
             <>
               <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Cơ sở trực thuộc</Text>
-                <Text style={styles.infoValue}>{user?.merchantName || 'Kingdom KTV Luxury'}</Text>
+                <Text style={styles.infoLabel}>{t.assignedVenueLabel}</Text>
+                <Text style={styles.infoValue}>{translatedMerchantName}</Text>
               </View>
               {user?.branchName ? (
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Chi nhánh</Text>
-                  <Text style={styles.infoValue}>{user.branchName}</Text>
+                  <Text style={styles.infoLabel}>{t.branchLabel}</Text>
+                  <Text style={styles.infoValue}>{translatedBranchName}</Text>
                 </View>
               ) : null}
             </>
           ) : (
             <>
               <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Số dư ví chính</Text>
+                <Text style={styles.infoLabel}>{t.mainWalletLabel}</Text>
                 <Text style={[styles.infoValue, styles.tabular, { color: Colors.primary }]}>
                   {formatVND(wallet?.balance)}
                 </Text>
               </View>
               <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Số dư ưu đãi</Text>
+                <Text style={styles.infoLabel}>{t.promoWalletLabel}</Text>
                 <Text style={[styles.infoValue, styles.tabular, { color: Colors.goldDark }]}>
                   {formatVND(wallet?.promotionalBalance)}
                 </Text>
@@ -112,7 +124,7 @@ export const ProfileScreen: React.FC = () => {
 
         {/* Language Preference */}
         <View style={styles.infoCard}>
-          <Text style={styles.sectionTitle}>Ngôn ngữ hiển thị</Text>
+          <Text style={styles.sectionTitle}>{t.displayLanguageTitle}</Text>
           <View style={styles.langRow}>
             {(
               [
@@ -141,7 +153,7 @@ export const ProfileScreen: React.FC = () => {
         {/* Logout CTA at Bottom */}
         <View style={styles.logoutWrap}>
           <Button
-            title="Đăng xuất tài khoản"
+            title={t.logoutAccountBtn}
             onPress={logout}
             variant="danger"
             size="lg"

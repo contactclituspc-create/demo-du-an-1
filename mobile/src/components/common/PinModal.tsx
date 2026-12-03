@@ -101,7 +101,7 @@ export const PinModal: React.FC<PinModalProps> = ({
             }}
             style={styles.quickFillPill}
           >
-            <Text style={styles.quickFillText}>⚡ Điền nhanh PIN mẫu: 123456</Text>
+            <Text style={styles.quickFillText}>{t.quickFillPin}</Text>
           </TouchableOpacity>
 
           {/* Numeric Keypad */}

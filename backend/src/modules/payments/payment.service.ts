@@ -49,7 +49,7 @@ export class PaymentService {
     const token = qrData.replace('BRANCH_QR:', '').trim();
 
     const branch = await this.db.queryOne(
-      `SELECT b.*, m.name as merchant_name, m.cover_image, m.category_id, c.name as category_name
+      `SELECT b.*, m.name as merchant_name, m.translations as merchant_translations, m.cover_image, m.category_id, c.name as category_name, c.translations as category_translations
        FROM branches b
        JOIN merchants m ON b.merchant_id = m.id
        LEFT JOIN categories c ON m.category_id = c.id
@@ -70,10 +70,15 @@ export class PaymentService {
       branch: {
         id: branch.id,
         name: branch.name,
+        translations: branch.translations,
+        branch_translations: branch.translations,
         address: branch.address,
+        address_translations: branch.address_translations,
         merchant_id: branch.merchant_id,
         merchant_name: branch.merchant_name,
+        merchant_translations: branch.merchant_translations,
         category_name: branch.category_name,
+        category_translations: branch.category_translations,
         cover_image: branch.cover_image,
       },
       wallet: wallet || { balance: 0, promotional_balance: 0 },
@@ -88,7 +93,7 @@ export class PaymentService {
     }
 
     const branch = await this.db.queryOne(
-      `SELECT b.*, m.id as merchant_id, m.name as merchant_name 
+      `SELECT b.*, m.id as merchant_id, m.name as merchant_name, m.translations as merchant_translations
        FROM branches b 
        JOIN merchants m ON b.merchant_id = m.id 
        WHERE b.id = $1`,
@@ -191,7 +196,9 @@ export class PaymentService {
         platform_fee: pricing.platformFee,
         merchant_net_amount: pricing.merchantNetAmount,
         merchant_name: branch.merchant_name,
+        merchant_translations: branch.merchant_translations,
         branch_name: branch.name,
+        branch_translations: branch.translations,
         balance_after: newBalance,
         created_at: now,
       };
@@ -258,7 +265,7 @@ export class PaymentService {
     }
 
     const branch = await this.db.queryOne(
-      `SELECT b.name as branch_name, m.name as merchant_name 
+      `SELECT b.name as branch_name, b.translations as branch_translations, m.name as merchant_name, m.translations as merchant_translations 
        FROM branches b JOIN merchants m ON b.merchant_id = m.id WHERE b.id = $1`,
       [branchId]
     );
@@ -303,7 +310,9 @@ export class PaymentService {
         phone_masked: payer.phone ? payer.phone.slice(0, 3) + '****' + payer.phone.slice(-3) : null,
       },
       merchant_name: branch?.merchant_name,
+      merchant_translations: branch?.merchant_translations,
       branch_name: branch?.branch_name,
+      branch_translations: branch?.branch_translations,
       gross_amount: pricing.grossAmount,
       member_discount: pricing.memberDiscount,
       payable_amount: pricing.payableAmount,
@@ -320,7 +329,7 @@ export class PaymentService {
   // FLOW 2: Member checks pending intent
   async getPendingIntent(intentCode: string) {
     const intent = await this.db.queryOne<PaymentIntent>(
-      `SELECT pi.*, m.name as merchant_name, b.name as branch_name, u.full_name as payer_name
+      `SELECT pi.*, m.name as merchant_name, m.translations as merchant_translations, b.name as branch_name, b.translations as branch_translations, u.full_name as payer_name
        FROM payment_intents pi
        JOIN merchants m ON pi.merchant_id = m.id
        JOIN branches b ON pi.branch_id = b.id
@@ -345,7 +354,7 @@ export class PaymentService {
   // FLOW 2: Member Confirms or Rejects Intent
   async confirmPaymentIntent(userId: string, intentCode: string, action: 'CONFIRM' | 'REJECT', pinOrBiometricToken?: string) {
     const intent = await this.db.queryOne<PaymentIntent>(
-      `SELECT pi.*, m.name as merchant_name, b.name as branch_name 
+      `SELECT pi.*, m.name as merchant_name, m.translations as merchant_translations, b.name as branch_name, b.translations as branch_translations 
        FROM payment_intents pi
        JOIN merchants m ON pi.merchant_id = m.id
        JOIN branches b ON pi.branch_id = b.id
@@ -473,6 +482,10 @@ export class PaymentService {
         gross_amount: intent.gross_amount,
         member_discount: intent.member_discount,
         payable_amount: intent.payable_amount,
+        merchant_name: (intent as any).merchant_name,
+        merchant_translations: (intent as any).merchant_translations,
+        branch_name: (intent as any).branch_name,
+        branch_translations: (intent as any).branch_translations,
         balance_after: newBalance,
       };
     });
@@ -498,7 +511,7 @@ export class PaymentService {
   // Member & Merchant Transaction History
   async getMemberTransactions(userId: string) {
     return this.db.query(
-      `SELECT pt.*, m.name as merchant_name, b.name as branch_name 
+      `SELECT pt.*, m.name as merchant_name, m.translations as merchant_translations, b.name as branch_name, b.translations as branch_translations 
        FROM payment_transactions pt
        JOIN merchants m ON pt.merchant_id = m.id
        JOIN branches b ON pt.branch_id = b.id
@@ -510,8 +523,10 @@ export class PaymentService {
 
   async getBranchTransactions(branchId: string) {
     return this.db.query(
-      `SELECT pt.*, u.full_name as payer_name, u.phone as payer_phone 
+      `SELECT pt.*, m.name as merchant_name, m.translations as merchant_translations, b.name as branch_name, b.translations as branch_translations, u.full_name as payer_name, u.phone as payer_phone 
        FROM payment_transactions pt
+       JOIN merchants m ON pt.merchant_id = m.id
+       JOIN branches b ON pt.branch_id = b.id
        LEFT JOIN users u ON pt.payer_user_id = u.id
        WHERE pt.branch_id = $1
        ORDER BY pt.created_at DESC LIMIT 50`,

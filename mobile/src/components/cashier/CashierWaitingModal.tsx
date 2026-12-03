@@ -8,13 +8,14 @@ import { Header } from '../common/Header';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
+import { formatCurrency } from '../../services/translator';
 
 export const CashierWaitingModal: React.FC = () => {
-  const { t, goBack, navigateTo, navigationParams, showToast } = useApp();
+  const { t, language, goBack, navigateTo, navigationParams, showToast } = useApp();
 
   const intent = navigationParams?.intent;
   const memberCode = navigationParams?.memberCode || '0901234821';
-  const tableName = navigationParams?.tableName || 'Phòng VIP 02';
+  const tableName = navigationParams?.tableName || t.defaultVipRoomName;
   const originalAmount = navigationParams?.originalAmount || 1450000;
   const finalAmount = navigationParams?.finalAmount || 1305000;
   const intentCode = intent?.intentCode || `INT${Math.floor(100000 + Math.random() * 900000)}`;
@@ -24,7 +25,7 @@ export const CashierWaitingModal: React.FC = () => {
 
   useEffect(() => {
     if (timeLeft <= 0) {
-      showToast('Yêu cầu thanh toán đã hết thời gian chờ', 'error');
+      showToast(t.intentTimeoutToast, 'error');
       goBack();
       return;
     }
@@ -34,7 +35,7 @@ export const CashierWaitingModal: React.FC = () => {
     return () => clearInterval(timer);
   }, [timeLeft]);
 
-  const formatVND = (num: number) => `${num.toLocaleString('vi-VN')} đ`;
+  const formatVND = (num: number) => formatCurrency(num, language);
 
   const handleSimulateMemberAccept = () => {
     setIsConfirmed(true);
@@ -46,7 +47,7 @@ export const CashierWaitingModal: React.FC = () => {
 
   return (
     <SafeContainer>
-      <Header title={t.waitingModalTitle} showBack onBack={goBack} rightBadge="ĐỐI TÁC" />
+      <Header title={t.waitingModalTitle} showBack onBack={goBack} rightBadge={t.partnerBadge} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -60,8 +61,8 @@ export const CashierWaitingModal: React.FC = () => {
               <View style={styles.successIconCircle}>
                 <Ionicons name="checkmark" size={48} color={Colors.onPrimary} />
               </View>
-              <Text style={styles.successTitle}>Đã Thu Tiền Thành Công!</Text>
-              <Text style={styles.successSub}>Hoá đơn đã được thanh toán qua ví hội viên</Text>
+              <Text style={styles.successTitle}>{t.waitingSuccessTitle}</Text>
+              <Text style={styles.successSub}>{t.waitingSuccessSub}</Text>
             </View>
           ) : (
             <View style={styles.waitingBox}>
@@ -77,7 +78,7 @@ export const CashierWaitingModal: React.FC = () => {
                 </Text>
               </View>
 
-              <Badge label="Đang chờ hội viên nhập PIN..." variant="primary" size="md" />
+              <Badge label={t.waitingPinBadge} variant="primary" size="md" />
             </View>
           )}
 
@@ -89,19 +90,19 @@ export const CashierWaitingModal: React.FC = () => {
             </View>
 
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Hội viên / SĐT</Text>
+              <Text style={styles.summaryLabel}>{t.memberPhoneSummaryLabel}</Text>
               <Text style={styles.summaryVal}>{memberCode}</Text>
             </View>
 
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Bàn / Phòng</Text>
+              <Text style={styles.summaryLabel}>{t.tableRoomLabel}</Text>
               <Text style={styles.summaryVal}>{tableName}</Text>
             </View>
 
             <View style={styles.divider} />
 
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Số tiền thu:</Text>
+              <Text style={styles.summaryLabel}>{t.amountToCollectLabel}</Text>
               <Text style={styles.summaryAmount}>{formatVND(finalAmount)}</Text>
             </View>
           </View>
@@ -115,7 +116,7 @@ export const CashierWaitingModal: React.FC = () => {
             activeOpacity={0.85}
           >
             <Ionicons name="flash" size={18} color={Colors.goldDark} />
-            <Text style={styles.simulateBtnText}>⚡ Giả lập Hội viên đã bấm Đồng ý & Nhập PIN</Text>
+            <Text style={styles.simulateBtnText}>{t.simulateMemberAcceptBtn}</Text>
           </TouchableOpacity>
         )}
 

@@ -19,6 +19,18 @@ export async function runMigrations(db: DBClient): Promise<void> {
 
     if (sql) {
       await db.execute(sql);
+      const pgAlterStatements = [
+        `ALTER TABLE merchants ADD COLUMN IF NOT EXISTS address_translations JSONB`,
+        `ALTER TABLE branches ADD COLUMN IF NOT EXISTS translations JSONB`,
+        `ALTER TABLE branches ADD COLUMN IF NOT EXISTS address_translations JSONB`,
+      ];
+      for (const stmt of pgAlterStatements) {
+        try {
+          await db.execute(stmt);
+        } catch {
+          // Column already exists or ignored safely
+        }
+      }
       console.log('[Migrations] Supabase PostgreSQL migrations applied successfully.');
       return;
     }
@@ -56,6 +68,7 @@ export async function runMigrations(db: DBClient): Promise<void> {
       translations TEXT NOT NULL DEFAULT '{"vi": "", "en": "", "zh": ""}',
       status TEXT DEFAULT 'ACTIVE',
       address TEXT,
+      address_translations TEXT,
       cover_image TEXT,
       phone TEXT,
       created_at TEXT DEFAULT (datetime('now')),
@@ -66,7 +79,9 @@ export async function runMigrations(db: DBClient): Promise<void> {
       id TEXT PRIMARY KEY,
       merchant_id TEXT NOT NULL REFERENCES merchants(id) ON DELETE CASCADE,
       name TEXT NOT NULL,
+      translations TEXT,
       address TEXT,
+      address_translations TEXT,
       phone TEXT,
       counter_qr_token TEXT UNIQUE,
       is_active INTEGER DEFAULT 1,
@@ -259,6 +274,9 @@ export async function runMigrations(db: DBClient): Promise<void> {
     `ALTER TABLE settlement_batches ADD COLUMN audit_note TEXT`,
     `ALTER TABLE settlement_batches ADD COLUMN reviewed_by TEXT`,
     `ALTER TABLE settlement_batches ADD COLUMN reviewed_at TEXT`,
+    `ALTER TABLE branches ADD COLUMN translations TEXT`,
+    `ALTER TABLE branches ADD COLUMN address_translations TEXT`,
+    `ALTER TABLE merchants ADD COLUMN address_translations TEXT`,
     `CREATE TABLE IF NOT EXISTS withdraw_requests (
       id TEXT PRIMARY KEY,
       merchant_id TEXT NOT NULL,

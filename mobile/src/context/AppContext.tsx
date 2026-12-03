@@ -3,6 +3,7 @@ import { User, Wallet, UserRole, Language, ActiveScreen, DeviceSimulationMode } 
 import { translations } from '../i18n/translations';
 import { Api, setAuthToken, isRealJwt } from '../services/api';
 import { Storage } from '../services/storage';
+import { warmUpWebTranslator } from '../services/translator';
 
 interface ToastInfo {
   visible: boolean;
@@ -82,6 +83,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     (async () => {
       const savedLang = await Storage.getItem('app_language');
       if (savedLang === 'vi' || savedLang === 'en' || savedLang === 'zh') {
+        warmUpWebTranslator(savedLang, false);
         setLanguageState(savedLang);
       }
 
@@ -105,6 +107,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const setLanguage = (lang: Language) => {
+    warmUpWebTranslator(lang, true);
     setLanguageState(lang);
     Storage.setItem('app_language', lang);
   };
@@ -205,7 +208,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await Storage.removeItem('auth_token');
     await Storage.removeItem('active_role');
     setScreenStack([{ screen: 'AUTH_LOGIN' }]);
-    showToast('Đã đăng xuất khỏi tài khoản', 'info');
+    showToast(translations[language].loggedOutNotice, 'info');
   };
 
   return (

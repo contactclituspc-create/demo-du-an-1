@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radius, Spacing, Typography } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { Language } from '../../types';
+import { useTranslatedText } from '../../services/translator';
 
 interface HeaderProps {
   title?: string;
@@ -35,7 +36,14 @@ export const Header: React.FC<HeaderProps> = ({
     language,
     setLanguage,
     goBack,
+    t,
   } = useApp();
+
+  const translatedMerchantName = useTranslatedText(
+    user?.merchantName || 'Kingdom KTV Luxury',
+    language,
+    user?.merchantTranslations
+  );
 
   const isDark = variant === 'dark';
 
@@ -48,7 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const getInitials = (name?: string) => {
-    if (!name) return 'HV';
+    if (!name) return t.memberInitialsFallback;
     const parts = name.trim().split(/\s+/);
     if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
     return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
@@ -106,9 +114,9 @@ export const Header: React.FC<HeaderProps> = ({
   }
 
   // Main Workspace Header (Member / Cashier / Owner / Auth)
-  const cleanName = user?.fullName?.replace(/\s*\(.*?\)\s*/g, '').trim() || 'Thành viên';
+  const cleanName = user?.fullName?.replace(/\s*\(.*?\)\s*/g, '').trim() || t.memberFallback;
   const isStaffOrOwner = activeRole === 'CASHIER' || activeRole === 'MERCHANT_OWNER' || activeRole === 'ADMIN';
-  const roleBadgeText = activeRole === 'MERCHANT_OWNER' ? 'CHỦ CƠ SỞ' : 'NHÂN VIÊN';
+  const roleBadgeText = activeRole === 'MERCHANT_OWNER' ? t.roleOwnerBadge : t.roleStaffBadge;
 
   return (
     <View
@@ -124,10 +132,10 @@ export const Header: React.FC<HeaderProps> = ({
           </View>
           <View style={styles.nameCol}>
             <Text style={styles.greetingSub} numberOfLines={1}>
-              Membership QR System
+              {t.systemBrand}
             </Text>
             <Text style={styles.userName} numberOfLines={1}>
-              {title || 'Tài khoản'}
+              {title || t.accountTitle}
             </Text>
           </View>
         </View>
@@ -138,11 +146,7 @@ export const Header: React.FC<HeaderProps> = ({
           </View>
           <View style={styles.nameCol}>
             <Text style={styles.greetingSub} numberOfLines={1}>
-              {language === 'en'
-                ? 'Hello · Member'
-                : language === 'zh'
-                ? '您好 · 会员'
-                : 'Xin chào · Hội viên'}
+              {t.greetingMemberPrefix}
             </Text>
             <Text style={styles.userName} numberOfLines={1}>
               {cleanName}
@@ -160,7 +164,7 @@ export const Header: React.FC<HeaderProps> = ({
             </Text>
           </View>
           <Text style={styles.branchTitle} numberOfLines={1}>
-            {user?.merchantName || 'Kingdom KTV Luxury'}
+            {translatedMerchantName}
           </Text>
         </View>
       )}

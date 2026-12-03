@@ -7,11 +7,13 @@ import { SafeContainer } from '../common/SafeContainer';
 import { Header } from '../common/Header';
 import { Card } from '../common/Card';
 import { Badge } from '../common/Badge';
+import { TranslatedText } from '../common/TranslatedText';
 import { Api } from '../../services/api';
+import { formatCurrency, getDateLocale } from '../../services/translator';
 import { Transaction } from '../../types';
 
 export const MemberHistoryScreen: React.FC = () => {
-  const { t, goBack } = useApp();
+  const { t, language, goBack } = useApp();
 
   const [filter, setFilter] = useState<'ALL' | 'TOPUP' | 'PAYMENT'>('ALL');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -41,7 +43,8 @@ export const MemberHistoryScreen: React.FC = () => {
     return item.type === filter;
   });
 
-  const formatVND = (num: number) => `${num.toLocaleString('vi-VN')} đ`;
+  const dateLocale = getDateLocale(language);
+  const formatVND = (num: number) => formatCurrency(num, language);
 
   return (
     <SafeContainer edges={['top', 'left', 'right']}>
@@ -122,9 +125,12 @@ export const MemberHistoryScreen: React.FC = () => {
 
                 <View style={styles.txMainCol}>
                   <View style={styles.txHeaderLine}>
-                    <Text style={styles.txDesc} numberOfLines={1}>
-                      {tx.description}
-                    </Text>
+                    <TranslatedText
+                      text={tx.description}
+                      translations={tx.descriptionTranslations}
+                      style={styles.txDesc}
+                      numberOfLines={1}
+                    />
                     <Text
                       style={[
                         styles.txAmount,
@@ -139,7 +145,7 @@ export const MemberHistoryScreen: React.FC = () => {
                   <View style={styles.txSubLine}>
                     <Text style={styles.txCode}>{tx.code}</Text>
                     <Text style={styles.txDate}>
-                      {new Date(tx.createdAt).toLocaleDateString('vi-VN', {
+                      {new Date(tx.createdAt).toLocaleDateString(dateLocale, {
                         hour: '2-digit',
                         minute: '2-digit',
                         day: '2-digit',
@@ -151,13 +157,18 @@ export const MemberHistoryScreen: React.FC = () => {
                   {tx.merchantName ? (
                     <Text style={styles.txVenueText}>
                       <Ionicons name="location-outline" size={11} color={Colors.textSecondary} />{' '}
-                      {tx.merchantName} ({tx.branchName})
+                      <TranslatedText text={tx.merchantName} translations={tx.merchantTranslations} />{' '}
+                      {tx.branchName ? (
+                        <>
+                          (<TranslatedText text={tx.branchName} translations={tx.branchTranslations} />)
+                        </>
+                      ) : null}
                     </Text>
                   ) : null}
 
                   {tx.promotionalAmount ? (
                     <Badge
-                      label={`Ưu đãi VIP: -${formatVND(tx.promotionalAmount)}`}
+                      label={`${t.vipDiscountBadgePrefix} -${formatVND(tx.promotionalAmount)}`}
                       variant="gold"
                       size="sm"
                       style={styles.promoBadge}

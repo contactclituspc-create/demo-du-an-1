@@ -8,9 +8,10 @@ import { Header } from '../common/Header';
 import { Input } from '../common/Input';
 import { Button } from '../common/Button';
 import { Api } from '../../services/api';
+import { translateErrorMessage } from '../../services/translator';
 
 export const RegisterScreen: React.FC = () => {
-  const { t, navigateTo, showToast, setAuthSession } = useApp();
+  const { t, language, navigateTo, showToast, setAuthSession } = useApp();
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -20,19 +21,19 @@ export const RegisterScreen: React.FC = () => {
 
   const handleRegister = async () => {
     if (!fullName.trim()) {
-      showToast('Vui lòng nhập họ và tên', 'error');
+      showToast(t.registerMissingName, 'error');
       return;
     }
     if (!phone.trim()) {
-      showToast('Vui lòng nhập số điện thoại', 'error');
+      showToast(t.registerMissingPhone, 'error');
       return;
     }
     if (!email.trim() || !email.includes('@')) {
-      showToast('Vui lòng nhập Email hợp lệ', 'error');
+      showToast(t.registerInvalidEmail, 'error');
       return;
     }
     if (pin.length !== 6) {
-      showToast('Mã PIN phải đủ 6 chữ số', 'error');
+      showToast(t.registerInvalidPin, 'error');
       return;
     }
 
@@ -45,9 +46,10 @@ export const RegisterScreen: React.FC = () => {
         wallet: res.wallet,
         activeRole: res.activeRole,
       });
-      showToast('Đăng ký thành công!', 'success');
+      showToast(t.registerSuccessToast, 'success');
     } catch (err: any) {
-      showToast(err.message || 'Đăng ký không thành công. Thử lại sau.', 'error');
+      const msg = await translateErrorMessage(err, language, t.registerFailToast);
+      showToast(msg, 'error');
     } finally {
       setIsLoading(false);
     }
@@ -56,7 +58,7 @@ export const RegisterScreen: React.FC = () => {
   return (
     <SafeContainer>
       <Header
-        title="Đăng ký tài khoản"
+        title={t.registerHeaderTitle}
         showBack
         onBack={() => navigateTo('AUTH_LOGIN')}
       />
@@ -68,10 +70,10 @@ export const RegisterScreen: React.FC = () => {
         <View style={styles.brandBox}>
           <View style={styles.badgePromo}>
             <Ionicons name="sparkles" size={14} color={Colors.onTertiary} />
-            <Text style={styles.badgePromoText}>Ưu đãi Hội viên VIP giảm 10% trọn đời</Text>
+            <Text style={styles.badgePromoText}>{t.registerPromoBadge}</Text>
           </View>
           <Text style={styles.title}>{t.registerTitle}</Text>
-          <Text style={styles.subtitle}>Đăng ký nhanh — không cần xác thực email</Text>
+          <Text style={styles.subtitle}>{t.registerSubtitle}</Text>
         </View>
 
         <View style={styles.formCard}>
@@ -94,7 +96,7 @@ export const RegisterScreen: React.FC = () => {
 
           <Input
             label={t.emailLabel}
-            placeholder="Nhập email cá nhân của bạn"
+            placeholder={t.registerEmailPlaceholder}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -115,7 +117,7 @@ export const RegisterScreen: React.FC = () => {
           />
 
           <Button
-            title="Đăng ký ngay"
+            title={t.registerCta}
             onPress={handleRegister}
             loading={isLoading}
             variant="primary"

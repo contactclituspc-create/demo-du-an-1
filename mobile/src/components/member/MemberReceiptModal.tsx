@@ -5,19 +5,34 @@ import { Colors, Radius, Spacing, Shadows } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { SafeContainer } from '../common/SafeContainer';
 import { Button } from '../common/Button';
+import { useTranslatedText, formatCurrency, getDateLocale } from '../../services/translator';
 
 export const MemberReceiptModal: React.FC = () => {
-  const { wallet, t, navigateTo, navigationParams } = useApp();
+  const { wallet, t, language, navigateTo, navigationParams } = useApp();
 
   const transaction = navigationParams?.transaction;
   const merchantName = navigationParams?.merchantName || 'Nhà Hàng Hoàng Yến Cuisine';
+  const merchantTranslations =
+    navigationParams?.merchantTranslations ||
+    (!navigationParams?.merchantName
+      ? { vi: 'Nhà Hàng Hoàng Yến Cuisine', en: 'Hoang Yen Cuisine Restaurant', zh: '黄燕特色美食餐厅' }
+      : undefined);
   const branchName = navigationParams?.branchName || 'Chi nhánh Quận 1';
+  const branchTranslations =
+    navigationParams?.branchTranslations ||
+    (!navigationParams?.branchName
+      ? { vi: 'Chi nhánh Quận 1', en: 'District 1 Branch', zh: '第1郡分店' }
+      : undefined);
   const finalPayable = navigationParams?.finalPayable || 765000;
   const discountAmount = navigationParams?.discountAmount || 85000;
   const balanceAfter = navigationParams?.balanceAfter ?? wallet?.balance ?? 0;
   const txCode = transaction?.code || `TXN${Math.floor(100000 + Math.random() * 900000)}`;
 
-  const formatVND = (num: number) => `${Number(num).toLocaleString('vi-VN')} đ`;
+  const translatedMerchantName = useTranslatedText(merchantName, language, merchantTranslations);
+  const translatedBranchName = useTranslatedText(branchName, language, branchTranslations);
+
+  const dateLocale = getDateLocale(language);
+  const formatVND = (num: number) => formatCurrency(num, language);
 
   return (
     <SafeContainer>
@@ -32,20 +47,20 @@ export const MemberReceiptModal: React.FC = () => {
           </View>
           <View style={styles.titleBlock}>
             <Text style={styles.successTitle}>{t.paySuccessTitle}</Text>
-            <Text style={styles.timestamp}>{new Date().toLocaleString('vi-VN')}</Text>
+            <Text style={styles.timestamp}>{new Date().toLocaleString(dateLocale)}</Text>
           </View>
           <Text style={styles.amountDisplay}>{formatVND(finalPayable)}</Text>
           <View style={styles.statusPill}>
-            <Text style={styles.statusPillText}>Đã thanh toán</Text>
+            <Text style={styles.statusPillText}>{t.statusPaid}</Text>
           </View>
         </View>
 
         {/* Stitch B12 Receipt Details */}
         <View style={styles.detailsCard}>
           <View style={styles.row}>
-            <Text style={styles.label}>Cơ sở nhận</Text>
+            <Text style={styles.label}>{t.receivingVenueLabel}</Text>
             <Text style={styles.valRight} numberOfLines={2}>
-              {merchantName} · {branchName}
+              {translatedMerchantName} · {translatedBranchName}
             </Text>
           </View>
 
@@ -62,12 +77,12 @@ export const MemberReceiptModal: React.FC = () => {
           </View>
 
           <View style={styles.row}>
-            <Text style={styles.label}>Hình thức</Text>
-            <Text style={styles.valRight}>Ví hội viên (QR)</Text>
+            <Text style={styles.label}>{t.paymentMethodLabel}</Text>
+            <Text style={styles.valRight}>{t.paymentMethodWalletQr}</Text>
           </View>
 
           <View style={styles.balanceRow}>
-            <Text style={styles.label}>Số dư khả dụng còn lại</Text>
+            <Text style={styles.label}>{t.remainingBalanceLabel}</Text>
             <Text style={styles.balanceRemainVal}>{formatVND(balanceAfter)}</Text>
           </View>
         </View>
@@ -81,7 +96,7 @@ export const MemberReceiptModal: React.FC = () => {
           size="lg"
         />
         <Button
-          title="Xem chi tiết giao dịch"
+          title={t.viewTxDetailsBtn}
           onPress={() => navigateTo('B14_HISTORY')}
           variant="secondary"
           size="md"

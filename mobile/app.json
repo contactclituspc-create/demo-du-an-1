@@ -30,6 +30,12 @@
         "projectId": "ff8e5680-f2e5-4456-b7b3-1d9b94af7c7f"
       }
     },
-    "owner": "clitustsai"
+    "owner": "clitustsai",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/ff8e5680-f2e5-4456-b7b3-1d9b94af7c7f"
+    }
   }
 }

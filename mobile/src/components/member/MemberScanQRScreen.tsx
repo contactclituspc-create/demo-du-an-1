@@ -5,36 +5,59 @@ import { Colors, Radius, Spacing } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { SafeContainer } from '../common/SafeContainer';
 import { Header } from '../common/Header';
+import { TranslatedText } from '../common/TranslatedText';
 import { Api } from '../../services/api';
+import { getImmediateTranslatedText, formatCurrency } from '../../services/translator';
+import { TranslationsMap } from '../../types';
 
 export const MemberScanQRScreen: React.FC = () => {
-  const { t, goBack, navigateTo, showToast } = useApp();
+  const { t, language, goBack, navigateTo, showToast } = useApp();
   const [torchOn, setTorchOn] = useState(false);
 
-  const [sampleVenues, setSampleVenues] = useState([
+  const [sampleVenues, setSampleVenues] = useState<Array<{
+    id: string;
+    name: string;
+    translations?: TranslationsMap;
+    branchName: string;
+    branchTranslations?: TranslationsMap;
+    token: string;
+    amount: number;
+    category: string;
+    categoryCode?: string;
+    categoryTranslations?: TranslationsMap;
+  }>>([
     {
       id: 'b1',
       name: 'Nhà Hàng Hoàng Yến Cuisine',
+      translations: { vi: 'Nhà Hàng Hoàng Yến Cuisine', en: 'Hoang Yen Cuisine Restaurant', zh: '黄燕特色美食餐厅' },
       branchName: 'Chi nhánh Quận 1',
+      branchTranslations: { vi: 'Chi nhánh Quận 1', en: 'District 1 Branch', zh: '第1郡分店' },
       token: 'BRANCH_QR:hoang_yen_q1',
       amount: 850000,
-      category: 'Ẩm thực',
+      category: 'Nhà hàng',
+      categoryCode: 'RESTAURANT',
     },
     {
       id: 'b2',
       name: 'Kingdom KTV Luxury',
+      translations: { vi: 'Kingdom KTV Luxury', en: 'Kingdom Luxury KTV Club', zh: '王国豪华KTV娱乐会所' },
       branchName: 'Chi nhánh Trung Tâm',
+      branchTranslations: { vi: 'Chi nhánh Trung Tâm', en: 'Central Branch', zh: '中心分店' },
       token: 'BRANCH_QR:kingdom_ktv_hbt',
       amount: 1450000,
       category: 'KTV',
+      categoryCode: 'KTV',
     },
     {
       id: 'b3',
-      name: 'An Nam Traditional Spa',
+      name: 'An Nam Traditional Spa & Massage',
+      translations: { vi: 'An Nam Traditional Spa & Massage', en: 'An Nam Wellness Spa & Massage', zh: '安南传统养生水疗按摩' },
       branchName: 'Chi nhánh Thảo Điền',
+      branchTranslations: { vi: 'Chi nhánh Thảo Điền', en: 'Thao Dien Branch', zh: '草田分店' },
       token: 'BRANCH_QR:annam_spa_td',
       amount: 600000,
       category: 'Massage',
+      categoryCode: 'MASSAGE',
     },
   ]);
 
@@ -44,7 +67,13 @@ export const MemberScanQRScreen: React.FC = () => {
         const merchants = await Api.getMerchants();
         if (Array.isArray(merchants) && merchants.length > 0) {
           const allBranches = merchants.flatMap((m) =>
-            (m.branches || []).map((b) => ({ ...b, merchantName: m.name }))
+            (m.branches || []).map((b) => ({
+              ...b,
+              merchantName: m.name,
+              merchantTranslations: m.translations,
+              categoryCode: m.categoryCode,
+              categoryTranslations: m.categoryTranslations,
+            }))
           );
           setSampleVenues((prev) =>
             prev.map((v) => {
@@ -54,7 +83,11 @@ export const MemberScanQRScreen: React.FC = () => {
                     ...v,
                     id: matched.id,
                     name: matched.merchantName || v.name,
+                    translations: matched.merchantTranslations || v.translations,
                     branchName: matched.name || v.branchName,
+                    branchTranslations: matched.translations || v.branchTranslations,
+                    categoryCode: matched.categoryCode || v.categoryCode,
+                    categoryTranslations: matched.categoryTranslations || v.categoryTranslations,
                   }
                 : v;
             })
@@ -67,20 +100,23 @@ export const MemberScanQRScreen: React.FC = () => {
   }, []);
 
   const handleSimulateScan = (venue: typeof sampleVenues[0]) => {
-    showToast(`Đã nhận diện mã QR: ${venue.name}`, 'success');
+    const localizedName = getImmediateTranslatedText(venue.name, language, venue.translations);
+    showToast(`${t.qrRecognizedToast} ${localizedName}`, 'success');
     navigateTo('B10_CONFIRM_PAY', {
       venue,
       originalAmount: venue.amount,
       branchId: venue.id,
       merchantName: venue.name,
+      merchantTranslations: venue.translations,
       branchName: venue.branchName,
+      branchTranslations: venue.branchTranslations,
     });
   };
 
   return (
     <SafeContainer backgroundColor={Colors.surfaceInverse} statusBarStyle="light">
       <Header
-        title="Quét mã thanh toán"
+        title={t.scanTitle}
         showBack
         onBack={goBack}
         variant="dark"
@@ -88,7 +124,7 @@ export const MemberScanQRScreen: React.FC = () => {
           <TouchableOpacity
             onPress={() => {
               setTorchOn(!torchOn);
-              showToast(torchOn ? 'Đã tắt đèn pin' : 'Đã bật đèn pin', 'info');
+              showToast(torchOn ? t.torchOffToast : t.torchOnToast, 'info');
             }}
             style={[styles.torchIconBtn, torchOn && styles.torchIconBtnActive]}
           >
@@ -117,7 +153,7 @@ export const MemberScanQRScreen: React.FC = () => {
             <Ionicons name="qr-code-outline" size={56} color="rgba(220, 239, 233, 0.25)" />
           </View>
 
-          <Text style={styles.scanHeadline}>Đưa mã QR của cơ sở vào khung hình</Text>
+          <Text style={styles.scanHeadline}>{t.scanHeadline}</Text>
           <Text style={styles.scanSub}>{t.scanHint}</Text>
         </View>
 
@@ -134,16 +170,31 @@ export const MemberScanQRScreen: React.FC = () => {
               >
                 <View style={styles.sampleLeft}>
                   <View style={styles.sampleTopRow}>
-                    <Text style={styles.sampleName} numberOfLines={1}>
-                      {v.name}
-                    </Text>
+                    <TranslatedText
+                      text={v.name}
+                      translations={v.translations}
+                      style={styles.sampleName}
+                      numberOfLines={1}
+                    />
                     <View style={styles.sampleCategoryPill}>
-                      <Text style={styles.sampleCategoryText}>{v.category}</Text>
+                      <Text style={styles.sampleCategoryText}>
+                        {v.categoryCode === 'RESTAURANT'
+                          ? t.restaurant
+                          : v.categoryCode === 'KTV'
+                          ? t.ktv
+                          : v.categoryCode === 'MASSAGE'
+                          ? t.massage
+                          : v.category}
+                      </Text>
                     </View>
                   </View>
-                  <Text style={styles.sampleBranch}>{v.branchName}</Text>
+                  <TranslatedText
+                    text={v.branchName}
+                    translations={v.branchTranslations}
+                    style={styles.sampleBranch}
+                  />
                   <Text style={styles.sampleAmount}>
-                    {v.amount.toLocaleString('vi-VN')} đ
+                    {formatCurrency(v.amount, language)}
                   </Text>
                 </View>
                 <View style={styles.scanSimulateBadge}>
@@ -162,11 +213,11 @@ export const MemberScanQRScreen: React.FC = () => {
             style={styles.switchMyQrBtn}
           >
             <Ionicons name="qr-code-outline" size={20} color={Colors.onPrimary} />
-            <Text style={styles.switchMyQrText}>Chuyển sang Mã thanh toán của tôi</Text>
+            <Text style={styles.switchMyQrText}>{t.switchToMyQrBtn}</Text>
           </TouchableOpacity>
 
           <Text style={styles.securityCaption}>
-            Hệ thống chỉ trừ tiền sau khi bạn xem chi tiết và xác nhận bằng PIN
+            {t.scanSecurityCaption}
           </Text>
         </View>
       </ScrollView>
